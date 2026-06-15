@@ -13,6 +13,23 @@ import java.util.concurrent.CompletableFuture
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuItemConfig
 import com.github.berserkr2k.coreplugin.api.core.user.ProfileRegistry
 import com.github.berserkr2k.coreplugin.api.core.user.UserProfile
+import org.bukkit.Color
+import org.bukkit.Particle
+
+class CachedLayerData(
+    val particle: Particle,
+    val dataType: Class<*>,
+    val color: Color? = null,
+    val gradientColors: List<Color> = emptyList()
+)
+
+class CachedTrailData(
+    val particle: Particle,
+    val dataType: Class<*>,
+    val baseColor: Color,
+    val gradientColors: List<Color>,
+    val layers: List<CachedLayerData>
+)
 
 class ProjectileTrailManager(
     private val plugin: Plugin,
@@ -30,6 +47,12 @@ class ProjectileTrailManager(
 
 
     val trails = ConcurrentHashMap<String, TrailConfig>()
+    val trailCache = ConcurrentHashMap<String, CachedTrailData>()
+
+    // Performance cache for getDynamicInterval
+    @Volatile private var cachedTPS: Double = 20.0
+    @Volatile private var cachedMSPT: Double = 25.0
+    @Volatile private var lastMetricsUpdate: Long = 0
     
     private val trailsFolder = folderProvider.getFeatureDataFolder("trails").toFile()
 
@@ -298,6 +321,7 @@ class ProjectileTrailManager(
 
     override fun loadAllTrails() {
         trails.clear()
+        trailCache.clear()
         plugin.logger.info("Loading trails from folder: ${trailsFolder.absolutePath}")
         val files = trailsFolder.listFiles { _, name -> name.endsWith(".conf") } ?: emptyArray()
         plugin.logger.info("Trail files found for loading: ${files.size}")
@@ -310,8 +334,13 @@ class ProjectileTrailManager(
                 val finalId = if (loadedConfig.id.isNotEmpty()) loadedConfig.id.lowercase() else id
                 plugin.logger.info("Loading trail: $finalId")
                 trails[finalId] = loadedConfig
+
+                // Pre-cache performance-heavy data
+                val cached = cacheTrail(finalId, loadedConfig)
+
                 if (finalId != id) {
                     trails[id] = loadedConfig
+                    trailCache[id] = cached
                 }
             } catch (e: Exception) {
                 plugin.logger.severe("Error al cargar la estela desde ${file.name}: ${e.message}")
@@ -323,6 +352,53 @@ class ProjectileTrailManager(
 
 
 
+
+    private fun cacheTrail(id: String, config: TrailConfig): CachedTrailData {
+        val particle = try {
+            Particle.valueOf(config.particleType.uppercase())
+        } catch (e: Exception) {
+            Particle.FLAME
+        }
+
+        val dataType = try { particle.dataType } catch (e: Exception) { Void::class.java }
+        val baseColor = Color.fromRGB(config.colorR, config.colorG, config.colorB)
+
+        val gradientColors = (config.gradient + config.gradients).mapNotNull { hex ->
+            val cleanHex = hex.replace("#", "")
+            try {
+                val r = cleanHex.substring(0, 2).toInt(16)
+                val g = cleanHex.substring(2, 4).toInt(16)
+                val b = cleanHex.substring(4, 6).toInt(16)
+                Color.fromRGB(r, g, b)
+            } catch (e: Exception) {
+                null
+            }
+        }
+
+        val cachedLayers = config.layers.map { layer ->
+            val layerParticle = try {
+                Particle.valueOf(layer.particle.uppercase())
+            } catch (e: Exception) {
+                Particle.FLAME
+            }
+            val layerDataType = try { layerParticle.dataType } catch (e: Exception) { Void::class.java }
+
+            // Aunque TrailLayerConfig no tiene gradiente propio hoy,
+            // la API podría soportarlo en el futuro o podríamos querer que usen el del padre.
+            // Para mantener paridad visual si se usaba el gradiente del padre:
+            CachedLayerData(layerParticle, layerDataType, null, emptyList())
+        }
+
+        val cached = CachedTrailData(
+            particle,
+            dataType,
+            baseColor,
+            gradientColors,
+            cachedLayers
+        )
+        trailCache[id.lowercase()] = cached
+        return cached
+    }
 
     override fun getActiveTrail(uuid: UUID): String? {
         return profileRegistry.getProfile(uuid)?.activeTrailId
@@ -394,24 +470,34 @@ class ProjectileTrailManager(
             return 8 // Si el proyectil está estático, reducir masivamente la frecuencia
         }
 
-        // Obtener salud de TPS y MSPT
-        val tps = try {
-            Bukkit.getTPS()[0]
-        } catch (e: Exception) {
-            20.0
+        val now = System.currentTimeMillis()
+        if (now - lastMetricsUpdate > 1000) { // Actualizar métricas una vez por segundo
+            updatePerformanceMetrics()
+            lastMetricsUpdate = now
         }
 
-        val mspt = try {
-            Bukkit.getAverageTickTime()
-        } catch (e: Exception) {
-            25.0
-        }
+        val tps = cachedTPS
+        val mspt = cachedMSPT
 
         return when {
             mspt > 50.0 || tps < 16.0 -> 8
             mspt > 45.0 || tps < 17.5 -> 6
             mspt > 40.0 || tps < 18.5 -> 4
             else -> baseInterval
+        }
+    }
+
+    private fun updatePerformanceMetrics() {
+        cachedTPS = try {
+            Bukkit.getTPS()[0]
+        } catch (e: Exception) {
+            20.0
+        }
+
+        cachedMSPT = try {
+            Bukkit.getAverageTickTime()
+        } catch (e: Exception) {
+            25.0
         }
     }
 }
