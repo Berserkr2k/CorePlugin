@@ -1,0 +1,3 @@
+## 2025-05-15 - Caching hot paths in Particle Trails
+**Learning:** High-frequency operations in Minecraft (every tick per entity) are extremely sensitive to Enum lookups (`Particle.valueOf`), reflection-based metadata lookups (`particle.dataType`), and redundant spatial object allocations (Locations/Vectors). String-to-Color parsing is another hidden cost that adds up quickly when multiplied by particle density.
+**Action:** Always pre-calculate and cache immutable Bukkit/Paper objects (Enums, Data types, Colors) during configuration loading for any logic that runs within an entity's `runAtFixedRate` or a high-frequency `Listener`. Throttle expensive platform calls like `Bukkit.getTPS()` which don't need tick-perfect accuracy.

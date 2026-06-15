@@ -43,6 +43,7 @@ class ProjectileTrailListener(
         val finalTrailId = pdcTrailId ?: playerTrailId ?: return
 
         val config = trailManager.trails[finalTrailId.lowercase()] ?: return
+        val cached = trailManager.trailCache[finalTrailId.lowercase()] ?: return
 
         // 1.5. Verificar permisos del lanzador en tiempo real
         if (shooter != null && !shooter.hasPermission(config.permission)) {
@@ -109,17 +110,18 @@ class ProjectileTrailListener(
             taskScheduler.runAsync {
                 val dist = pPrev.distance(pCurr)
                 if (dist < 0.05) {
-                    spawnParticleAt(pCurr, config, currentAngle, dir, activeBurstCount, velLength)
+                    spawnParticleAt(pCurr, config, cached, currentAngle, dir, activeBurstCount, velLength)
                 } else {
                     // Interpolación espacial basada en la densidad (partículas por bloque)
                     val particleSteps = Math.max(1, (dist * config.density).toInt())
+                    val stepVector = pCurr.clone().subtract(pPrev).multiply(1.0 / particleSteps)
+                    val stepDist = dist / particleSteps
+
                     for (i in 0 until particleSteps) {
-                        val fraction = i.toDouble() / particleSteps
-                        val interpolatedLoc = pPrev.clone().add(pCurr.clone().subtract(pPrev).multiply(fraction))
-                        val stepDist = dist * fraction
-                        val interpolatedAngle = currentAngle + (stepDist * config.spiralSpeed)
+                        val interpolatedLoc = pPrev.clone().add(stepVector.clone().multiply(i.toDouble()))
+                        val interpolatedAngle = currentAngle + (stepDist * i * config.spiralSpeed)
                         
-                        spawnParticleAt(interpolatedLoc, config, interpolatedAngle, dir, activeBurstCount, velLength)
+                        spawnParticleAt(interpolatedLoc, config, cached, interpolatedAngle, dir, activeBurstCount, velLength)
                     }
                 }
             }
@@ -129,6 +131,7 @@ class ProjectileTrailListener(
     private fun spawnParticleAt(
         loc: org.bukkit.Location,
         config: TrailConfig,
+        cached: CachedTrailData,
         angle: Double,
         dir: Vector,
         activeCount: Int,
@@ -136,13 +139,15 @@ class ProjectileTrailListener(
     ) {
         // 1. Renderizar partícula base
         spawnSingleParticle(
-            loc, config, angle, dir,
-            config.particleType, activeCount, config.speed,
+            loc, config, cached.particle, cached.dataType, cached.baseColor, cached.gradientColors,
+            angle, dir, activeCount, config.speed,
             config.spiralRadius, config.offsetX, config.offsetY, config.offsetZ, velLength
         )
 
         // 2. Renderizar capas adicionales configuradas (layers)
-        config.layers.forEach { layer ->
+        config.layers.forEachIndexed { index, layer ->
+            val layerCached = cached.layers.getOrNull(index) ?: return@forEachIndexed
+
             val layerCount = if (config.emissionMode.uppercase() == "BURST") {
                 // Escalar proporcionalmente al tamaño de ráfaga activo
                 ((layer.count.toDouble() / config.particleCount.coerceAtLeast(1)) * activeCount).toInt().coerceAtLeast(1)
@@ -151,8 +156,9 @@ class ProjectileTrailListener(
             }
 
             spawnSingleParticle(
-                loc, config, angle, dir,
-                layer.particle, layerCount, layer.speed,
+                loc, config, layerCached.particle, layerCached.dataType, layerCached.color ?: cached.baseColor,
+                if (layerCached.gradientColors.isNotEmpty()) layerCached.gradientColors else cached.gradientColors,
+                angle, dir, layerCount, layer.speed,
                 layer.radius, layer.offsetX, layer.offsetY, layer.offsetZ, velLength
             )
         }
@@ -161,9 +167,12 @@ class ProjectileTrailListener(
     private fun spawnSingleParticle(
         loc: org.bukkit.Location,
         config: TrailConfig,
+        particleType: Particle,
+        dataType: Class<*>,
+        baseColor: org.bukkit.Color,
+        gradientColors: List<org.bukkit.Color>,
         angle: Double,
         dir: Vector,
-        particleTypeStr: String,
         count: Int,
         speed: Double,
         radius: Double,
@@ -172,12 +181,6 @@ class ProjectileTrailListener(
         offsetZ: Double,
         velLength: Double
     ) {
-        val particleType = try {
-            Particle.valueOf(particleTypeStr.uppercase())
-        } catch (e: Exception) {
-            Particle.FLAME
-        }
-
         // --- APLICACIÓN DE MODIFICADORES ---
 
         // 1. randomness: añadir ruido de dispersión aleatoria
@@ -188,7 +191,7 @@ class ProjectileTrailListener(
                 (Math.random() - 0.5) * config.randomness
             )
         } else {
-            Vector(0.0, 0.0, 0.0)
+            null
         }
 
         // 2. pulse: oscilar el radio en función del ángulo tridimensional
@@ -207,25 +210,17 @@ class ProjectileTrailListener(
         }
 
         // 4. lifetimeFade & colorGradients
-        val parsedColors = (config.gradient + config.gradients).mapNotNull { parseHexColor(it) }
-        val activeColor = if (parsedColors.isNotEmpty()) {
+        val activeColor = if (gradientColors.isNotEmpty()) {
             val factor = ((angle % (2.0 * Math.PI)) / (2.0 * Math.PI)).toFloat()
-            getGradientColor(parsedColors, factor)
+            getGradientColor(gradientColors, factor)
         } else {
-            org.bukkit.Color.fromRGB(config.colorR, config.colorG, config.colorB)
+            baseColor
         }
 
         val builder = ParticleBuilder(particleType)
             .count(count)
-            .offset(offsetX + randomOffset.x, offsetY + randomOffset.y, offsetZ + randomOffset.z)
+            .offset(offsetX + (randomOffset?.x ?: 0.0), offsetY + (randomOffset?.y ?: 0.0), offsetZ + (randomOffset?.z ?: 0.0))
             .extra(activeSpeed)
-
-        // Inspector dinámico y robusto de tipo de datos requerido por la API de Paper
-        val dataType = try {
-            particleType.dataType
-        } catch (e: Exception) {
-            Void::class.java
-        }
 
         if (dataType != Void::class.java) {
             try {
@@ -263,7 +258,7 @@ class ProjectileTrailListener(
         // --- MATEMÁTICAS 3D Y EFECTOS GEOMÉTRICOS ---
         val finalLoc = when (config.style.uppercase()) {
             "LINEAR" -> {
-                loc.clone().add(randomOffset)
+                if (randomOffset != null) loc.clone().add(randomOffset) else loc
             }
             "SPIRAL", "HELIX" -> {
                 // Generar base ortonormal perpendicular al vector de velocidad del proyectil
@@ -276,7 +271,8 @@ class ProjectileTrailListener(
                 val sin = Math.sin(angle) * activeRadius
                 val offsetVector = v.clone().multiply(cos).add(w.clone().multiply(sin))
                 
-                loc.clone().add(offsetVector).add(randomOffset)
+                val result = loc.clone().add(offsetVector)
+                if (randomOffset != null) result.add(randomOffset) else result
             }
             "DOUBLE_HELIX" -> {
                 // Generar base ortonormal perpendicular
@@ -290,7 +286,9 @@ class ProjectileTrailListener(
                 val sinA = Math.sin(angle) * activeRadius
                 val offsetA = v.clone().multiply(cosA).add(w.clone().multiply(sinA))
                 
-                builder.location(loc.clone().add(offsetA).add(randomOffset))
+                val locA = loc.clone().add(offsetA)
+                if (randomOffset != null) locA.add(randomOffset)
+                builder.location(locA)
                 builder.spawn()
 
                 // Hélice B (Rotada 180° / PI)
@@ -298,7 +296,8 @@ class ProjectileTrailListener(
                 val sinB = Math.sin(angle + Math.PI) * activeRadius
                 val offsetB = v.clone().multiply(cosB).add(w.clone().multiply(sinB))
                 
-                loc.clone().add(offsetB).add(randomOffset)
+                val locB = loc.clone().add(offsetB)
+                if (randomOffset != null) locB.add(randomOffset) else locB
             }
             "ORBIT" -> {
                 // Rotación circular en torno al proyectil
@@ -311,7 +310,8 @@ class ProjectileTrailListener(
                 val sin = Math.sin(angle * 2.0) * activeRadius
                 val offsetVector = v.clone().multiply(cos).add(w.clone().multiply(sin))
                 
-                loc.clone().add(offsetVector).add(randomOffset)
+                val result = loc.clone().add(offsetVector)
+                if (randomOffset != null) result.add(randomOffset) else result
             }
             "RIBBON", "WAVE" -> {
                 // Generar base ortonormal
@@ -323,7 +323,8 @@ class ProjectileTrailListener(
                 val waveOffset = Math.sin(angle * config.waveSpeed) * config.waveAmplitude
                 val offsetVector = v.clone().multiply(waveOffset)
 
-                loc.clone().add(offsetVector).add(randomOffset)
+                val result = loc.clone().add(offsetVector)
+                if (randomOffset != null) result.add(randomOffset) else result
             }
             "CHAOS" -> {
                 // Generar base ortonormal
@@ -338,7 +339,8 @@ class ProjectileTrailListener(
                 val offsetVector = v.clone().multiply(Math.cos(randAngle) * chaosScale)
                     .add(w.clone().multiply(Math.sin(randAngle) * chaosScale))
 
-                loc.clone().add(offsetVector).add(randomOffset)
+                val result = loc.clone().add(offsetVector)
+                if (randomOffset != null) result.add(randomOffset) else result
             }
             "VORTEX" -> {
                 // Generar base ortonormal
@@ -356,7 +358,8 @@ class ProjectileTrailListener(
                     val sin = Math.sin(angle + armOffsetAngle) * currentRadius
                     val offsetVector = v.clone().multiply(cos).add(w.clone().multiply(sin))
                     
-                    val armLoc = loc.clone().add(offsetVector).add(randomOffset)
+                    val armLoc = loc.clone().add(offsetVector)
+                    if (randomOffset != null) armLoc.add(randomOffset)
                     val armBuilder = builder.clone().location(armLoc)
                     
                     if (particleType == Particle.DUST) {
@@ -367,7 +370,7 @@ class ProjectileTrailListener(
                 return // Ya se renderizaron los brazos del vórtice
             }
             else -> {
-                loc.clone().add(randomOffset)
+                if (randomOffset != null) loc.clone().add(randomOffset) else loc
             }
         }
 
@@ -398,18 +401,6 @@ class ProjectileTrailListener(
     }
 
     // --- UTILIDADES DE TRATAMIENTO DE COLOR Y GRADIENTES ---
-    private fun parseHexColor(hex: String): org.bukkit.Color? {
-        val cleanHex = hex.replace("#", "")
-        return try {
-            val r = cleanHex.substring(0, 2).toInt(16)
-            val g = cleanHex.substring(2, 4).toInt(16)
-            val b = cleanHex.substring(4, 6).toInt(16)
-            org.bukkit.Color.fromRGB(r, g, b)
-        } catch (e: Exception) {
-            null
-        }
-    }
-
     private fun interpolateColor(c1: org.bukkit.Color, c2: org.bukkit.Color, ratio: Float): org.bukkit.Color {
         val r = (c1.red + ratio * (c2.red - c1.red)).toInt().coerceIn(0, 255)
         val g = (c1.green + ratio * (c2.green - c1.green)).toInt().coerceIn(0, 255)
