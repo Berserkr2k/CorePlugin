@@ -5,7 +5,7 @@ import com.github.berserkr2k.coreplugin.api.framework.shop.ShopEntry
 import com.github.berserkr2k.coreplugin.api.framework.shop.ShopProvider
 import com.github.berserkr2k.coreplugin.api.framework.shop.ShopService
 import com.github.berserkr2k.coreplugin.api.framework.shop.exception.DuplicateShopCategoryException
-import com.github.berserkr2k.coreplugin.infrastructure.mechanics.shop.ShopServiceImpl
+import com.github.berserkr2k.coreplugin.infrastructure.shop.ShopServiceImpl
 import net.kyori.adventure.text.Component
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player

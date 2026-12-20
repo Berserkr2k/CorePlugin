@@ -52,9 +52,14 @@ class PlatformGuardrailsTest {
         .should().dependOnClassesThat().resideInAnyPackage(
             "com.github.berserkr2k.coreplugin.infrastructure..",
             "com.github.berserkr2k.coreplugin.platform..",
-            "com.github.berserkr2k.coreplugin.infra..",
             "org.incendo.cloud.paper..",
             "com.zaxxer.hikari.."
         )
         .`as`("core-api must contain pure public contracts without leaking implementations, cloud-paper, or HikariCP.")
+
+    @ArchTest
+    val core_platform_must_not_depend_on_infrastructure: ArchRule = noClasses()
+        .that().resideInAPackage("com.github.berserkr2k.coreplugin.platform..")
+        .should().dependOnClassesThat().resideInAPackage("com.github.berserkr2k.coreplugin.infrastructure..")
+        .`as`("core-platform must contain only Paper platform adapters with zero gameplay/infrastructure dependencies.")
 }

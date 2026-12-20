@@ -1,7 +1,7 @@
 package com.github.berserkr2k.coreplugin.infrastructure.chat
 
-import com.github.berserkr2k.coreplugin.domain.chat.ChatConfig
-import com.github.berserkr2k.coreplugin.domain.chat.ChatConfig.ChatFormatSection
+import com.github.berserkr2k.coreplugin.infrastructure.chat.ChatConfig
+import com.github.berserkr2k.coreplugin.infrastructure.chat.ChatConfig.ChatFormatSection
 import com.github.berserkr2k.coreplugin.api.core.placeholder.PlaceholderService
 import com.github.berserkr2k.coreplugin.api.core.user.ProfileRegistry
 import com.github.berserkr2k.coreplugin.api.core.user.UserProfile

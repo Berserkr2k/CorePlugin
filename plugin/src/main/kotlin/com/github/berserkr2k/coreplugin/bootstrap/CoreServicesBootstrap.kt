@@ -1,7 +1,6 @@
 package com.github.berserkr2k.coreplugin.bootstrap
 
 import com.github.berserkr2k.coreplugin.CorePlugin
-import com.github.berserkr2k.coreplugin.api.CorePluginAPI
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
 import com.github.berserkr2k.coreplugin.api.core.database.DatabaseService
 import com.github.berserkr2k.coreplugin.api.core.event.CoreEventBus
@@ -26,24 +25,23 @@ import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemService
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 import com.github.berserkr2k.coreplugin.api.platform.PluginHandle
-import com.github.berserkr2k.coreplugin.common.LegacyPlaceholderBridge
-import com.github.berserkr2k.coreplugin.common.gui.MenuManager
-import com.github.berserkr2k.coreplugin.common.gui.MenuServiceImpl
-import com.github.berserkr2k.coreplugin.domain.user.ProfileRegistry
-import com.github.berserkr2k.coreplugin.domain.user.ProfileRepository
-import com.github.berserkr2k.coreplugin.infra.di.SimpleServiceRegistry
-import com.github.berserkr2k.coreplugin.infra.state.SimplePlayerStateService
+import com.github.berserkr2k.coreplugin.infrastructure.gui.MenuManager
 import com.github.berserkr2k.coreplugin.infrastructure.commands.CommandServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.config.ConfigServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.data.CustomDataServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.database.DatabaseServiceImpl
+import com.github.berserkr2k.coreplugin.infrastructure.di.SimpleServiceRegistry
 import com.github.berserkr2k.coreplugin.infrastructure.filesystem.RuntimeFolderBootstrapper
+import com.github.berserkr2k.coreplugin.infrastructure.gui.MenuServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.item.ItemServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.lifecycle.ReloadCoordinator as ReloadCoordinatorImpl
 import com.github.berserkr2k.coreplugin.infrastructure.message.FeatureMessageRegistry
 import com.github.berserkr2k.coreplugin.infrastructure.notification.NotificationServiceImpl
+import com.github.berserkr2k.coreplugin.infrastructure.placeholder.PlaceholderServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.rank.RankResolverImpl
-import com.github.berserkr2k.coreplugin.infrastructure.regions.RegionMessages
+import com.github.berserkr2k.coreplugin.infrastructure.state.SimplePlayerStateService
+import com.github.berserkr2k.coreplugin.infrastructure.user.ProfileRegistry
+import com.github.berserkr2k.coreplugin.infrastructure.user.ProfileRepository
 import com.github.berserkr2k.coreplugin.infrastructure.validation.ValidationEngine
 import com.github.berserkr2k.coreplugin.platform.paper.ItemBuilderFactoryImpl
 import com.github.berserkr2k.coreplugin.platform.paper.PaperPluginHandle
@@ -68,7 +66,7 @@ data class CoreServices(
     val bootstrapper: RuntimeFolderBootstrapper,
     val messageRegistry: FeatureMessageRegistry,
     val reloadCoordinator: ReloadCoordinatorImpl,
-    val placeholderBridge: LegacyPlaceholderBridge,
+    val placeholderService: PlaceholderService,
     val commandManager: PaperCommandManager<CommandSourceStack>,
     val configService: ConfigServiceImpl,
     val itemBuilderFactory: ItemBuilderFactoryImpl,
@@ -94,7 +92,7 @@ object CoreServicesBootstrap {
         registry.register(CustomDataService::class.java, customDataService)
         registry.register(ItemService::class.java, itemService)
         registry.register(ServiceRegistry::class.java, registry)
-        CorePluginAPI.registerRegistry(registry)
+        com.github.berserkr2k.coreplugin.api.CorePluginAPI.registerRegistry(registry)
         plugin.server.servicesManager.register(ServiceRegistry::class.java, registry, plugin, ServicePriority.Normal)
 
         registry.register(TaskScheduler::class.java, taskScheduler)
@@ -117,11 +115,9 @@ object CoreServicesBootstrap {
         registry.register(ReloadCoordinator::class.java, reloadCoordinator)
 
         messageRegistry.registerFeature("core", CoreMessages.defaults + ChairMessages.defaults)
-        messageRegistry.registerFeature("regions", RegionMessages.defaults)
 
-        val placeholderBridge = LegacyPlaceholderBridge()
-        registry.register(LegacyPlaceholderBridge::class.java, placeholderBridge)
-        registry.register(PlaceholderService::class.java, placeholderBridge)
+        val placeholderService = PlaceholderServiceImpl()
+        registry.register(PlaceholderService::class.java, placeholderService)
 
         MenuManager.init(plugin)
 
@@ -156,7 +152,7 @@ object CoreServicesBootstrap {
 
         return CoreServices(
             registry, pluginHandle, taskScheduler, regionTaskScheduler, eventBus, stateService,
-            bootstrapper, messageRegistry, reloadCoordinator, placeholderBridge, commandManager,
+            bootstrapper, messageRegistry, reloadCoordinator, placeholderService, commandManager,
             configService, itemBuilderFactory, menuService, rankResolver, databaseService, profileRegistry
         )
     }

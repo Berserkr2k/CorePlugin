@@ -55,6 +55,10 @@ class FeatureManager(private val context: FeatureContext) {
                 leaderboard { enabled = true }
                 shop { enabled = true }
                 combat { enabled = true }
+                regions { enabled = true }
+                tablist { enabled = true }
+                anvil { enabled = true }
+                chairs { enabled = true }
             """.trimIndent())
         }
 
@@ -113,7 +117,7 @@ class FeatureManager(private val context: FeatureContext) {
                     feature.id,
                     com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureState.REGISTERING_SERVICES
                 )
-                val scopedRegistry = com.github.berserkr2k.coreplugin.infra.di.ScopedServiceRegistry(feature.id, context.registry)
+                val scopedRegistry = com.github.berserkr2k.coreplugin.infrastructure.di.ScopedServiceRegistry(feature.id, context.registry)
                 try {
                     feature.registerServices(scopedRegistry)
                     
@@ -200,7 +204,7 @@ class FeatureManager(private val context: FeatureContext) {
                     )
                     // (Future validation goes here)
 
-                    val scopedRegistry = com.github.berserkr2k.coreplugin.infra.di.ScopedServiceRegistry(feature.id, context.registry)
+                    val scopedRegistry = com.github.berserkr2k.coreplugin.infrastructure.di.ScopedServiceRegistry(feature.id, context.registry)
                     val scopedContext = com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureContext(
                         platform = context.platform,
                         registry = scopedRegistry,
@@ -274,7 +278,7 @@ class FeatureManager(private val context: FeatureContext) {
                 val scopedContext = activeContexts.remove(feature.id.lowercase())
                     ?: com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureContext(
                         platform = context.platform,
-                        registry = com.github.berserkr2k.coreplugin.infra.di.ScopedServiceRegistry(feature.id, context.registry),
+                        registry = com.github.berserkr2k.coreplugin.infrastructure.di.ScopedServiceRegistry(feature.id, context.registry),
                         taskScheduler = context.taskScheduler,
                         regionTaskScheduler = context.regionTaskScheduler,
                         messageService = context.messageService,

@@ -24,21 +24,12 @@ class ArchitectureTest {
         if (parts.isEmpty() || parts[0].isEmpty()) return null
         val firstPart = parts[0]
         
-        val gameplayFeatures = setOf(
+        val features = setOf(
             "economy", "hologram", "regions", "warps", "utilitycommands",
-            "spawn", "kits", "scoreboard", "chat", "leaderboard"
+            "spawn", "kits", "scoreboard", "chat", "leaderboard",
+            "shop", "trails", "combat", "tablist", "anvil", "chairs"
         )
-        if (firstPart in gameplayFeatures) {
-            return "$prefix.$firstPart"
-        }
-        if (firstPart == "mechanics" && parts.size > 1) {
-            val mechanicFeature = parts[1]
-            val mechanicFeatures = setOf("shop", "trails", "combat")
-            if (mechanicFeature in mechanicFeatures) {
-                return "$prefix.mechanics.$mechanicFeature"
-            }
-        }
-        return null
+        return if (firstPart in features) "$prefix.$firstPart" else null
     }
 
     private fun getDeclaredDependenciesOfFeature(featureClassName: String): Set<String> {
@@ -137,8 +128,8 @@ class ArchitectureTest {
                     itemFeaturePackage.endsWith("hologram") -> "com.github.berserkr2k.coreplugin.infrastructure.hologram.HologramFeature"
                     itemFeaturePackage.endsWith("warps") -> "com.github.berserkr2k.coreplugin.infrastructure.warps.WarpFeature"
                     itemFeaturePackage.endsWith("utilitycommands") -> "com.github.berserkr2k.coreplugin.infrastructure.utilitycommands.UtilityFeature"
-                    itemFeaturePackage.endsWith("shop") -> "com.github.berserkr2k.coreplugin.infrastructure.mechanics.shop.ShopFeature"
-                    itemFeaturePackage.endsWith("trails") -> "com.github.berserkr2k.coreplugin.infrastructure.mechanics.trails.ProjectileTrailFeature"
+                    itemFeaturePackage.endsWith("shop") -> "com.github.berserkr2k.coreplugin.infrastructure.shop.ShopFeature"
+                    itemFeaturePackage.endsWith("trails") -> "com.github.berserkr2k.coreplugin.infrastructure.trails.ProjectileTrailFeature"
                     itemFeaturePackage.endsWith("spawn") -> "com.github.berserkr2k.coreplugin.infrastructure.spawn.SpawnFeature"
                     itemFeaturePackage.endsWith("kits") -> "com.github.berserkr2k.coreplugin.infrastructure.kits.KitFeature"
                     itemFeaturePackage.endsWith("scoreboard") -> "com.github.berserkr2k.coreplugin.infrastructure.scoreboard.ScoreboardFeature"
@@ -211,7 +202,7 @@ class ArchitectureTest {
 
     @ArchTest
     val shop_components_must_follow_dependency_graph: ArchRule = classes()
-        .that().resideInAPackage("..com.github.berserkr2k.coreplugin.infrastructure.mechanics.shop..")
+        .that().resideInAPackage("..com.github.berserkr2k.coreplugin.infrastructure.shop..")
         .should(object : ArchCondition<JavaClass>("follow the shop component dependency graph") {
             override fun check(item: JavaClass, events: ConditionEvents) {
                 val name = item.simpleName
