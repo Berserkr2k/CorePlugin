@@ -25,7 +25,7 @@ class ArchitectureTest {
         val firstPart = parts[0]
         
         val gameplayFeatures = setOf(
-            "economy", "hologram", "warps", "utilitycommands", 
+            "economy", "hologram", "regions", "warps", "utilitycommands",
             "spawn", "kits", "scoreboard", "chat", "leaderboard"
         )
         if (firstPart in gameplayFeatures) {
@@ -33,7 +33,7 @@ class ArchitectureTest {
         }
         if (firstPart == "mechanics" && parts.size > 1) {
             val mechanicFeature = parts[1]
-            val mechanicFeatures = setOf("shop", "trails")
+            val mechanicFeatures = setOf("shop", "trails", "combat")
             if (mechanicFeature in mechanicFeatures) {
                 return "$prefix.mechanics.$mechanicFeature"
             }

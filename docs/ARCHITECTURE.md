@@ -12,9 +12,7 @@ Invariantes estables del sistema. Las versiones exactas viven en `gradle/libs.ve
 - **Datos / Config:** Configurate HOCON, HikariCP (SQLite / PostgreSQL) y Kotlin Coroutines.
 - **Calidad:** JUnit 5, Mockito, ArchUnit y Detekt.
 
-## Topología objetivo (6 módulos)
-
-La consolidación desde los 18 submódulos actuales se ejecuta en el Hito 1 (`docs/STATE.md`).
+## Topología (6 módulos)
 
 - `core-api`: Contratos públicos puros, eventos sobre Bukkit `PlayerEvent` y DTOs. Sin implementaciones, sin shading y sin filtrar Cloud/Hikari.
 - `core-platform`: Adaptadores Paper `26.4.1` (schedulers Folia-safe, items, hooks PlaceholderAPI / VaultUnlocked).

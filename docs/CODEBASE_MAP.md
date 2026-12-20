@@ -2,8 +2,8 @@
 
 > Autogenerado por `scripts/gen_codebase_map.py`. No editar a mano.
 
-Totales: 17 módulos | 276 archivos | 25495 líneas | 17 archivos >300L
-God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `MenuServiceImpl.kt` (629L), `LeaderboardService.kt` (622L), `ArmorStandEditorGui.kt` (511L), `WalletCommand.kt` (469L), `ProjectileTrailListener.kt` (429L), `HologramService.kt` (428L), `RegionCommand.kt` (387L), `ShopManager.kt` (385L), `EconomyService.kt` (383L), `ArmorStandEditorListener.kt` (376L), `EconomyRepository.kt` (368L), `FeatureManager.kt` (357L), `WarpService.kt` (333L), `ScoreboardService.kt` (302L), `CorePlugin.kt` (302L)
+Totales: 6 módulos | 280 archivos | 25656 líneas | 16 archivos >300L
+God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `MenuServiceImpl.kt` (629L), `LeaderboardService.kt` (622L), `ArmorStandEditorGui.kt` (511L), `WalletCommand.kt` (469L), `ProjectileTrailListener.kt` (429L), `HologramService.kt` (428L), `RegionCommand.kt` (387L), `ShopManager.kt` (385L), `EconomyService.kt` (383L), `ArmorStandEditorListener.kt` (376L), `EconomyRepository.kt` (368L), `FeatureManager.kt` (357L), `WarpService.kt` (333L), `ScoreboardService.kt` (302L)
 
 ## core-api (86 files, 2492L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/api/CorePluginAPI.kt (51L): CorePluginAPI
@@ -93,7 +93,7 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/common/TransactionLockManager.kt (30L): TransactionLockManager
 - src/main/kotlin/com/github/berserkr2k/coreplugin/common/gui/MenuActionRegistry.kt (21L): MenuActionRegistry
 
-## core-feature-chat (10 files, 933L)
+## core-features (103 files, 12806L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/domain/chat/ChatConfig.kt (37L): ChatConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/chat/ChatFeature.kt (70L): ChatFeature
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/chat/ChatMessages.kt (61L): ChatMessages
@@ -104,8 +104,26 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/chat/ColorMenuConfig.kt (54L): ColorOptionConfig, ColorMenuConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/chat/ModernChatModuleListener.kt (217L): ChatStateContainer, ModernChatModuleListener
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/chat/PrivateMessageCommand.kt (176L): PrivateMessageCommand
-
-## core-feature-combat (12 files, 804L)
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitCommand.kt (160L): KitCommand
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitConfig.kt (55L): KitConfig
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitFeature.kt (65L): KitFeature
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitGuis.kt (278L): KitGuis
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitMessages.kt (37L): KitMessages
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitProfileData.kt (27L): KitProfileData
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitProfileDataSerializer.kt (50L): KitProfileDataSerializer
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitService.kt (300L): KitStateContainer, KitService
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitsSelectorMenuConfig.kt (33L): KitsSelectorMenuConfig, KitsSelectorMenuConfigDefinition
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitsShowcaseMenuConfig.kt (50L): KitsShowcaseMenuConfig, KitsShowcaseMenuConfigDefinition
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorCommand.kt (45L): ArmorStandEditorCommand
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorGui.kt (511L) [! >300L]: ArmorStandEditorGuiConfig, ArmorStandEditorGui
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorListener.kt (376L) [! >300L]: ArmorStandEditorStateContainer, ArmorStandEditorListener, ScaleMode, CopiedSettings
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/EditorConfig.kt (24L): EditorConfig
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardCommand.kt (181L): LeaderboardCommand
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardConfig.kt (30L): PersistedPodium, CustomLeaderboardConfig
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardFeature.kt (107L): LeaderboardFeature
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardMessages.kt (77L): LeaderboardMessages
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardRepository.kt (106L): LeaderboardRepository
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardService.kt (622L) [! >300L]: ActivePodium, LeaderboardService
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/CombatConfig.kt (25L): CombatConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/CombatConfigHolder.kt (38L): CombatConfigHolder
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/CombatFeature.kt (116L): CombatFeature
@@ -118,39 +136,6 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/DeathMessageServiceImpl.kt (119L): DeathMessageServiceImpl
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/HealthIndicatorServiceImpl.kt (129L): HealthIndicatorServiceImpl
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/combat/ViewerTargetKey.kt (8L): ViewerTargetKey
-
-## core-feature-kits (10 files, 1055L)
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitCommand.kt (160L): KitCommand
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitConfig.kt (55L): KitConfig
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitFeature.kt (65L): KitFeature
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitGuis.kt (278L): KitGuis
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitMessages.kt (37L): KitMessages
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitProfileData.kt (27L): KitProfileData
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitProfileDataSerializer.kt (50L): KitProfileDataSerializer
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitService.kt (300L): KitStateContainer, KitService
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitsSelectorMenuConfig.kt (33L): KitsSelectorMenuConfig, KitsSelectorMenuConfigDefinition
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/kits/KitsShowcaseMenuConfig.kt (50L): KitsShowcaseMenuConfig, KitsShowcaseMenuConfigDefinition
-
-## core-feature-leaderboard (10 files, 2079L)
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorCommand.kt (45L): ArmorStandEditorCommand
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorGui.kt (511L) [! >300L]: ArmorStandEditorGuiConfig, ArmorStandEditorGui
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/ArmorStandEditorListener.kt (376L) [! >300L]: ArmorStandEditorStateContainer, ArmorStandEditorListener, ScaleMode, CopiedSettings
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/EditorConfig.kt (24L): EditorConfig
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardCommand.kt (181L): LeaderboardCommand
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardConfig.kt (30L): PersistedPodium, CustomLeaderboardConfig
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardFeature.kt (107L): LeaderboardFeature
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardMessages.kt (77L): LeaderboardMessages
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardRepository.kt (106L): LeaderboardRepository
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/leaderboard/LeaderboardService.kt (622L) [! >300L]: ActivePodium, LeaderboardService
-
-## core-feature-scoreboard (5 files, 535L)
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardCommand.kt (106L): ScoreboardCommand
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardConfig.kt (48L): ScoreboardLayoutConfig, ScoreboardModuleConfig
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardFeature.kt (60L): ScoreboardFeature
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardMessages.kt (19L): ScoreboardMessages
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardService.kt (302L) [! >300L]: ScoreboardStateContainer, ScoreboardService
-
-## core-feature-shop (17 files, 3134L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/ConfigShopProvider.kt (125L): ConfigShopProvider
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/MarketConfig.kt (27L): MarketConfig, MarketConfigDefinition
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/MarketDisplayConfig.kt (45L): MarketDisplayConfig, MarketDisplayConfigDefinition
@@ -167,17 +152,6 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/ShopPriceEngine.kt (249L): ShopPriceEngine
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/ShopRepository.kt (249L): ShopRepository
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/shop/ShopServiceImpl.kt (57L): ShopServiceImpl
-- src/test/kotlin/com/github/berserkr2k/coreplugin/feature/shop/ExternalShopApiTest.kt (146L): ExternalShopApiTest
-
-## core-feature-spawn (6 files, 486L)
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnConfig.kt (33L): PersistedLocation, WorldSpawnSettings, SpawnConfig
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnFeature.kt (53L): SpawnFeature
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnMessages.kt (27L): SpawnMessages
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/command/SpawnCommand.kt (56L): SpawnCommand
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/listener/SpawnListener.kt (137L): SpawnListener
-- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/service/SpawnService.kt (180L): SpawnStateContainer, SpawnService
-
-## core-feature-trails (13 files, 1557L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/ProjectileTrailCommand.kt (187L): ProjectileTrailCommand
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/ProjectileTrailFeature.kt (88L): ProjectileTrailFeature
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/ProjectileTrailListener.kt (429L) [! >300L]: ProjectileTrailListener
@@ -191,8 +165,17 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/TrailProfileDataSerializer.kt (36L): TrailProfileDataSerializer
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/TrailSelectorMenuConfig.kt (42L): TrailSelectorMenuConfig, TrailSelectorMenuConfigDefinition
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/trails/TrailStyle.kt (23L): TrailStyle, CachedParticleDataType
-
-## core-feature-utility (14 files, 1514L)
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardCommand.kt (106L): ScoreboardCommand
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardConfig.kt (48L): ScoreboardLayoutConfig, ScoreboardModuleConfig
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardFeature.kt (60L): ScoreboardFeature
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardMessages.kt (19L): ScoreboardMessages
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/scoreboard/ScoreboardService.kt (302L) [! >300L]: ScoreboardStateContainer, ScoreboardService
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnConfig.kt (33L): PersistedLocation, WorldSpawnSettings, SpawnConfig
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnFeature.kt (53L): SpawnFeature
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/SpawnMessages.kt (27L): SpawnMessages
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/command/SpawnCommand.kt (56L): SpawnCommand
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/listener/SpawnListener.kt (137L): SpawnListener
+- src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/spawn/service/SpawnService.kt (180L): SpawnStateContainer, SpawnService
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/AnvilCommand.kt (43L): AnvilCommand
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/BroadcastCommand.kt (154L): BroadcastCommand
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/EnchantCommand.kt (255L): EnchantCommand
@@ -207,16 +190,15 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/UtilityFeature.kt (57L): UtilityFeature
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/UtilityMessages.kt (111L): UtilityMessages
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/utilitycommands/UtilityService.kt (152L): UtilityService, UtilityConfig
-
-## core-feature-warps (6 files, 709L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpCommand.kt (222L): WarpCommand
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpConfig.kt (32L): WarpConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpFeature.kt (57L): WarpFeature
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpMessages.kt (37L): WarpMessages
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpService.kt (333L) [! >300L]: WarpStateContainer, WarpService
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/warps/WarpsSelectorMenuConfig.kt (28L): WarpsSelectorMenuConfig, WarpsSelectorMenuConfigDefinition
+- src/test/kotlin/com/github/berserkr2k/coreplugin/feature/shop/ExternalShopApiTest.kt (146L): ExternalShopApiTest
 
-## core-framework-economy (11 files, 1802L)
+## core-frameworks (38 files, 5111L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/CurrencyConfig.kt (23L): CurrencyConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/EconomyFeature.kt (80L): EconomyFeature
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/EconomyMessages.kt (77L): EconomyMessages
@@ -228,8 +210,6 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/Vault2EconomyHook.kt (248L): DummyCurrencyInfo, Vault2EconomyHook
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/Vault2RegisterHelper.kt (15L): Vault2RegisterHelper
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/economy/WalletCommand.kt (469L) [! >300L]: WalletCommand
-
-## core-framework-hologram (11 files, 1153L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/HologramCommand.kt (228L): HologramCommand
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/HologramConfig.kt (19L): HologramConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/HologramFeature.kt (62L): HologramFeature
@@ -241,8 +221,6 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/packet/PacketSender.kt (12L): PacketSender
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/packet/PaperPacketSender.kt (52L): PaperPacketSender
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/hologram/packet/TextDisplayMetadataBuilder.kt (31L): TextDisplayMetadataBuilder
-
-## core-framework-regions (16 files, 2156L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/regions/CompiledRegion.kt (63L): WorldIndexRegistry, CompiledRegion
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/regions/GlobalRegionConfig.kt (14L): GlobalRegionConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/regions/RegionConfig.kt (16L): RegionConfig
@@ -296,7 +274,7 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/test/kotlin/com/github/berserkr2k/coreplugin/infrastructure/data/CustomDataServiceTest.kt (100L): CustomDataServiceTest
 - src/test/kotlin/com/github/berserkr2k/coreplugin/infrastructure/item/ItemServiceTest.kt (67L): ItemServiceTest
 
-## core-platform-paper (11 files, 984L)
+## core-platform (11 files, 984L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/listeners/UserProfileListener.kt (66L): UserProfileListener
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/AnvilConfig.kt (12L): AnvilConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/mechanics/AnvilListener.kt (76L): AnvilListener
@@ -309,8 +287,12 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/platform/paper/PaperPluginHandle.kt (18L): PaperPluginHandle
 - src/main/kotlin/com/github/berserkr2k/coreplugin/platform/paper/PaperScheduler.kt (147L): FoliaTask, PaperTaskScheduler, PaperRegionTaskScheduler, PaperThreadAssertion
 
-## plugin (4 files, 690L)
-- src/main/kotlin/com/github/berserkr2k/coreplugin/CorePlugin.kt (302L) [! >300L]: CorePlugin
+## plugin (8 files, 851L)
+- src/main/kotlin/com/github/berserkr2k/coreplugin/CorePlugin.kt (86L): CorePlugin
 - src/main/kotlin/com/github/berserkr2k/coreplugin/PluginBootstrap.kt (17L): PluginBootstrap
+- src/main/kotlin/com/github/berserkr2k/coreplugin/bootstrap/CoreServicesBootstrap.kt (163L): CoreServices, CoreServicesBootstrap
+- src/main/kotlin/com/github/berserkr2k/coreplugin/bootstrap/FeatureRegistryBootstrap.kt (53L): FeatureRegistryBootstrap
+- src/main/kotlin/com/github/berserkr2k/coreplugin/bootstrap/RuntimeModulesBootstrap.kt (101L): RuntimeModules, RuntimeModulesBootstrap
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/commands/DebugCommand.kt (111L): DebugCommand
 - src/test/kotlin/com/github/berserkr2k/coreplugin/architecture/ArchitectureTest.kt (260L): ArchitectureTest
+- src/test/kotlin/com/github/berserkr2k/coreplugin/architecture/PlatformGuardrailsTest.kt (60L): PlatformGuardrailsTest
