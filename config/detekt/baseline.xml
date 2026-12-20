@@ -1,0 +1,84 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:ArmorStandEditorListener.kt:ArmorStandEditorListener$private fun applyPoseChange</ID>
+    <ID>CyclomaticComplexMethod:ChairListener.kt:ChairListener$@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true) fun onPlayerInteract</ID>
+    <ID>CyclomaticComplexMethod:ColorCommand.kt:ColorCommand$private fun openColorMenu</ID>
+    <ID>CyclomaticComplexMethod:CombatListener.kt:CombatListener$private fun getSpanishEntityName: String</ID>
+    <ID>CyclomaticComplexMethod:ConfigServiceImpl.kt:ConfigServiceImpl$override fun &lt;T : Any&gt; loadConfig: T</ID>
+    <ID>CyclomaticComplexMethod:FeatureManager.kt:FeatureManager$fun enableAll</ID>
+    <ID>CyclomaticComplexMethod:ItemBuilderFactoryImpl.kt:ItemBuilderFactoryImpl$override fun create: ItemBuilder</ID>
+    <ID>CyclomaticComplexMethod:KitGuis.kt:KitGuis$fun openKitSelector</ID>
+    <ID>CyclomaticComplexMethod:KitGuis.kt:KitGuis$fun openKitShowcase</ID>
+    <ID>CyclomaticComplexMethod:LeaderboardService.kt:LeaderboardService$fun refreshLeaderboard: CompletableFuture&lt;Void&gt;</ID>
+    <ID>CyclomaticComplexMethod:LeaderboardService.kt:LeaderboardService$override fun reloadLeaderboards: CompletableFuture&lt;Void&gt;</ID>
+    <ID>CyclomaticComplexMethod:LeaderboardService.kt:LeaderboardService$override fun spawnOrFindLeaderboard</ID>
+    <ID>CyclomaticComplexMethod:MenuServiceImpl.kt:CustomMenu$fun &lt;T&gt; placePaginatedItems</ID>
+    <ID>CyclomaticComplexMethod:MigrationManager.kt:MigrationManager$fun runMigrations</ID>
+    <ID>CyclomaticComplexMethod:ModernChatModuleListener.kt:ModernChatModuleListener$override fun render: Component</ID>
+    <ID>CyclomaticComplexMethod:ModernChatModuleListener.kt:ModernChatModuleListener$private fun filterMessage: String?</ID>
+    <ID>CyclomaticComplexMethod:ProfileRepository.kt:ProfileRepository$fun loadProfile: CompletableFuture&lt;UserProfile&gt;</ID>
+    <ID>CyclomaticComplexMethod:ProjectileTrailListener.kt:ProjectileTrailListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onProjectileLaunch</ID>
+    <ID>CyclomaticComplexMethod:ProjectileTrailListener.kt:ProjectileTrailListener$private fun spawnSingleParticle</ID>
+    <ID>CyclomaticComplexMethod:ProtectionListener.kt:ProtectionListener$@EventHandler fun onEntityDamageByEntity</ID>
+    <ID>CyclomaticComplexMethod:ProtectionListener.kt:ProtectionListener$@EventHandler fun onPlayerInteract</ID>
+    <ID>CyclomaticComplexMethod:RegionCommand.kt:RegionCommand$private fun registerCommands</ID>
+    <ID>CyclomaticComplexMethod:RegionFlagEditorGui.kt:RegionFlagEditorGui$fun openFlagsList</ID>
+    <ID>CyclomaticComplexMethod:RegionTrackingListener.kt:RegionTrackingListener$@EventHandler fun onPlayerMove</ID>
+    <ID>CyclomaticComplexMethod:ShopGuis.kt:ShopGuis$fun openCategoryMenu</ID>
+    <ID>CyclomaticComplexMethod:ShopGuis.kt:ShopGuis$private fun executePurchase</ID>
+    <ID>CyclomaticComplexMethod:ShopGuis.kt:ShopGuis$private fun executeSale</ID>
+    <ID>CyclomaticComplexMethod:SpawnListener.kt:SpawnListener$@EventHandler fun onPlayerMove</ID>
+    <ID>CyclomaticComplexMethod:TrailGuis.kt:TrailGuis$fun openTrailSelector</ID>
+    <ID>CyclomaticComplexMethod:WalletCommand.kt:WalletCommand$private fun registerAdminEcoCommands</ID>
+    <ID>CyclomaticComplexMethod:WalletCommand.kt:WalletCommand$private fun registerPayCommand</ID>
+    <ID>EmptyCatchBlock:KitGuis.kt:KitGuis${}</ID>
+    <ID>EmptyCatchBlock:KitService.kt:KitService${ }</ID>
+    <ID>EmptyCatchBlock:ShopCommand.kt:ShopCommand${}</ID>
+    <ID>LargeClass:ArmorStandEditorGui.kt:ArmorStandEditorGui</ID>
+    <ID>LargeClass:HologramService.kt:HologramService : HologramServiceReloadableListener</ID>
+    <ID>LargeClass:LeaderboardService.kt:LeaderboardService : ListenerLeaderboardServiceReloadable</ID>
+    <ID>LargeClass:ProjectileTrailListener.kt:ProjectileTrailListener : Listener</ID>
+    <ID>LargeClass:ProtectionListener.kt:ProtectionListener : Listener</ID>
+    <ID>LargeClass:RegionCommand.kt:RegionCommand</ID>
+    <ID>LargeClass:ShopGuis.kt:ShopGuis</ID>
+    <ID>LargeClass:WalletCommand.kt:WalletCommand</ID>
+    <ID>LongMethod:ArmorStandEditorGui.kt:ArmorStandEditorGui$fun open</ID>
+    <ID>LongMethod:ArmorStandEditorGui.kt:ArmorStandEditorGui$private fun createDefaultGuiConfig: ArmorStandEditorGuiConfig</ID>
+    <ID>LongMethod:ColorCommand.kt:ColorCommand$private fun openColorMenu</ID>
+    <ID>LongMethod:CoreServicesBootstrap.kt:CoreServicesBootstrap$fun initialize: CoreServices</ID>
+    <ID>LongMethod:DebugCommand.kt:DebugCommand$private fun registerDebugCommands</ID>
+    <ID>LongMethod:FeatureManager.kt:FeatureManager$fun enableAll</ID>
+    <ID>LongMethod:KitGuis.kt:KitGuis$fun openKitSelector</ID>
+    <ID>LongMethod:KitGuis.kt:KitGuis$fun openKitShowcase</ID>
+    <ID>LongMethod:KitService.kt:KitService$override fun claimKit: CompletableFuture&lt;ClaimResult&gt;</ID>
+    <ID>LongMethod:LeaderboardService.kt:LeaderboardService$fun refreshLeaderboard: CompletableFuture&lt;Void&gt;</ID>
+    <ID>LongMethod:LeaderboardService.kt:LeaderboardService$override fun reloadLeaderboards: CompletableFuture&lt;Void&gt;</ID>
+    <ID>LongMethod:LeaderboardService.kt:LeaderboardService$override fun spawnOrFindLeaderboard</ID>
+    <ID>LongMethod:MigrationManager.kt:MigrationManager$fun runMigrations</ID>
+    <ID>LongMethod:ProfileRepository.kt:ProfileRepository$fun loadProfile: CompletableFuture&lt;UserProfile&gt;</ID>
+    <ID>LongMethod:ProjectileTrailListener.kt:ProjectileTrailListener$@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true) fun onProjectileLaunch</ID>
+    <ID>LongMethod:ProjectileTrailListener.kt:ProjectileTrailListener$private fun spawnSingleParticle</ID>
+    <ID>LongMethod:RegionCommand.kt:RegionCommand$private fun registerCommands</ID>
+    <ID>LongMethod:RegionFlagEditorGui.kt:RegionFlagEditorGui$fun openCategorySelection</ID>
+    <ID>LongMethod:RegionFlagEditorGui.kt:RegionFlagEditorGui$fun openFlagsList</ID>
+    <ID>LongMethod:ScoreboardService.kt:ScoreboardService$private fun updatePlayerScoreboard</ID>
+    <ID>LongMethod:ShopGuis.kt:ShopGuis$fun openCategoryMenu</ID>
+    <ID>LongMethod:ShopGuis.kt:ShopGuis$fun openHistoryMenu</ID>
+    <ID>LongMethod:ShopGuis.kt:ShopGuis$fun openQuantitySubGui</ID>
+    <ID>LongMethod:ShopGuis.kt:ShopGuis$private fun executePurchase</ID>
+    <ID>LongMethod:ShopGuis.kt:ShopGuis$private fun executeSale</ID>
+    <ID>LongMethod:TrailGuis.kt:TrailGuis$fun openTrailSelector</ID>
+    <ID>LongMethod:WalletCommand.kt:WalletCommand$private fun registerAdminEcoCommands</ID>
+    <ID>LongMethod:WalletCommand.kt:WalletCommand$private fun registerPayCommand</ID>
+    <ID>LongMethod:WarpCommand.kt:WarpCommand$private fun openWarpsMenu</ID>
+    <ID>NestedBlockDepth:Events.kt:CoreEventBus$fun postSync</ID>
+    <ID>NestedBlockDepth:FeatureManager.kt:FeatureManager$fun enableAll</ID>
+    <ID>NestedBlockDepth:MigrationManager.kt:MigrationManager$fun runMigrations</ID>
+    <ID>NestedBlockDepth:ModernChatModuleListener.kt:ModernChatModuleListener$private fun filterMessage: String?</ID>
+    <ID>NestedBlockDepth:ProjectileTrailManager.kt:ProjectileTrailManager$private fun setupTrailsFolder</ID>
+    <ID>NestedBlockDepth:ShopGuis.kt:ShopGuis$fun openCategoryMenu</ID>
+    <ID>TooManyFunctions:ProtectionListener.kt:ProtectionListener : Listener</ID>
+  </CurrentIssues>
+</SmellBaseline>

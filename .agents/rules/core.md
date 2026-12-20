@@ -19,7 +19,7 @@
 ## Cero solapamiento documental
 - `docs/STATE.md`: solo hito activo y sus tareas.
 - `docs/ARCHITECTURE.md`: solo invariantes, capas y decisiones estables.
-- `docs/BACKLOG.md`: solo pausado, futuro y descartado.
+- `docs/BACKLOG.md`: solo pausado, futuro y descartado (ítems concisos con criterios claros, sin prompts largos).
 - `gradle/libs.versions.toml`: única fuente de versiones exactas.
 
 ## Higiene Git

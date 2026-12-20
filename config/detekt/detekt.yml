@@ -1,0 +1,65 @@
+config:
+  validation: true
+  warningsAsErrors: false
+
+comments:
+  active: false
+
+coroutines:
+  active: false
+
+exceptions:
+  active: false
+
+naming:
+  active: false
+
+performance:
+  active: false
+
+potential-bugs:
+  active: false
+
+standard-library:
+  active: false
+
+style:
+  active: false
+
+complexity:
+  active: true
+  ComplexCondition:
+    active: false
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 15
+  LargeClass:
+    active: true
+    allowedLines: 300
+  LongMethod:
+    active: true
+    allowedLines: 60
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 8
+    allowedConstructorParameters: 10
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+  NestedBlockDepth:
+    active: true
+    allowedDepth: 4
+  TooManyFunctions:
+    active: true
+    allowedFunctionsPerFile: 20
+    allowedFunctionsPerClass: 20
+    allowedFunctionsPerInterface: 20
+    allowedFunctionsPerObject: 20
+    allowedFunctionsPerEnum: 20
+    ignoreOverridden: true
+
+empty-blocks:
+  active: true
+  EmptyFunctionBlock:
+    active: false
+  EmptyCatchBlock:
+    active: true

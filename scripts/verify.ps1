@@ -36,8 +36,8 @@ try {
         exit 1
     }
 
-    $gradleTask = if ($Full) { "build" } else { "test" }
-    $gradleOutput = & $gradlew $gradleTask --console=plain 2>&1
+    $gradleTasks = if ($Full) { @("detekt", "build") } else { @("detekt", "test") }
+    $gradleOutput = & $gradlew @gradleTasks --console=plain 2>&1
     $exitCode = $LASTEXITCODE
 
     if ($exitCode -eq 0) {
@@ -45,7 +45,7 @@ try {
         exit 0
     }
 
-    $pattern = '^(e:\s|FAILURE:|>\s(?!Task\s)|.*FAILED$|.*Execution failed|.*Exception|.*Error:|.*\[error\]|Caused by:)'
+    $pattern = '^(e:\s|FAILURE:|>\s(?!Task\s)|.*FAILED$|.*Execution failed|.*Exception|.*Error:|.*\[error\]|Caused by:|.*\.kt:\d+:\d+:)'
     $filtered = $gradleOutput | ForEach-Object { $_.ToString() } | Where-Object { $_ -match $pattern } | Select-Object -First 40
 
     if ($filtered -and $filtered.Count -gt 0) {

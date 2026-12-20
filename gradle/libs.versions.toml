@@ -16,6 +16,7 @@ junit = "5.14.5"
 mockito = "5.25.0"
 archunit = "1.5.1"
 log4j = "2.24.1"
+detekt = "2.0.0-alpha.8"
 
 [libraries]
 paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -45,3 +46,4 @@ log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "lo
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
 paperweight = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
