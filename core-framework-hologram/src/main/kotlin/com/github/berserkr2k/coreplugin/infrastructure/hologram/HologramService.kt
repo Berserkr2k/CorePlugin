@@ -107,6 +107,7 @@ class HologramService(
                     holo.lineSpacing = loadedConfig.lineSpacing
                     holo.backgroundColor = loadedConfig.backgroundColor
                     holo.renderDistance = loadedConfig.renderDistance
+                    holo.updateStrategy = loadedConfig.updateStrategy
                     holo.setup(loadedConfig.lines, loadedConfig.clickCommands)
                     activeHolograms[id] = holo
 
@@ -162,6 +163,7 @@ class HologramService(
                         holo.lineSpacing = loadedConfig.lineSpacing
                         holo.backgroundColor = loadedConfig.backgroundColor
                         holo.renderDistance = loadedConfig.renderDistance
+                        holo.updateStrategy = loadedConfig.updateStrategy
                         holo.setup(loadedConfig.lines, loadedConfig.clickCommands)
                         activeHolograms[id] = holo
 

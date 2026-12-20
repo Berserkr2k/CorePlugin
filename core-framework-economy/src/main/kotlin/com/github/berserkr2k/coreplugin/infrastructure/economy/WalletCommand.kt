@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.economy
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
@@ -19,7 +20,7 @@ import com.github.berserkr2k.coreplugin.api.core.scheduler.RegionTaskScheduler
 
 class WalletCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val economyService: EconomyService,
     private val messageService: MessageService,
     private val taskScheduler: TaskScheduler,
@@ -43,7 +44,7 @@ class WalletCommand(
             .optional("player", stringParser())
             .permission("core.economy.wallet")
             .handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 val targetName = context.optional<String>("player").orElse(null)
                 
                 if (targetName != null) {
@@ -119,8 +120,8 @@ class WalletCommand(
                 .optional("currency", stringParser())
                 .permission("core.economy.pay")
                 .handler { context ->
-                    val sender = context.sender() as? Player ?: run {
-                        send(context.sender(), EconomyMessages.ONLY_PLAYERS_PAY)
+                    val sender = context.sender().sender as? Player ?: run {
+                        send(context.sender().sender, EconomyMessages.ONLY_PLAYERS_PAY)
                         return@handler
                     }
 
@@ -224,7 +225,7 @@ class WalletCommand(
                 .required("amount", stringParser())
                 .required("currency", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetName = context.get<String>("player")
                     val amountStr = context.get<String>("amount")
                     val currencyId = context.get<String>("currency")
@@ -289,7 +290,7 @@ class WalletCommand(
                 .required("amount", stringParser())
                 .required("currency", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetName = context.get<String>("player")
                     val amountStr = context.get<String>("amount")
                     val currencyId = context.get<String>("currency")
@@ -354,7 +355,7 @@ class WalletCommand(
                 .required("amount", stringParser())
                 .required("currency", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetName = context.get<String>("player")
                     val amountStr = context.get<String>("amount")
                     val currencyId = context.get<String>("currency")
@@ -427,7 +428,7 @@ class WalletCommand(
                         .optional("player", stringParser())
                         .permission("core.economy.wallet")
                         .handler { context ->
-                            val sender = context.sender()
+                            val sender = context.sender().sender
                             val targetName = context.optional<String>("player").orElse(null)
 
                             if (targetName != null) {

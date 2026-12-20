@@ -1,15 +1,15 @@
 package com.github.berserkr2k.coreplugin.infrastructure.spawn.command
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.infrastructure.spawn.service.SpawnService
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.infrastructure.spawn.SpawnMessages
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.CommandManager
 
 class SpawnCommand(
-    private val commandManager: CommandManager<CommandSender>,
+    private val commandManager: CommandManager<CommandSourceStack>,
     private val spawnService: SpawnService,
     private val messageService: MessageService
 ) {
@@ -22,7 +22,7 @@ class SpawnCommand(
             commandManager.commandBuilder("spawn")
                 .permission("core.spawn.use")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -35,7 +35,7 @@ class SpawnCommand(
             commandManager.commandBuilder("setspawn")
                 .permission("core.spawn.setup")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler

@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.kits
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.feature.kits.ClaimResult
@@ -7,7 +8,6 @@ import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 
 class KitCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val kitService: KitService,
     private val messageService: MessageService,
     private val menuService: MenuService,
@@ -40,7 +40,7 @@ class KitCommand(
         // 1. /kit (Abrir selector gráfico)
         manager.command(
             kitBuilder.handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 if (sender !is Player) {
                     messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                     return@handler
@@ -54,7 +54,7 @@ class KitCommand(
             kitBuilder.literal("reload")
                 .permission("core.kits.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     // reloadCoordinator is now constructor-injected
                     if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")
@@ -85,7 +85,7 @@ class KitCommand(
         manager.command(
             kitBuilder.required("kitId", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val kitId = context.get<String>("kitId")
 
                     if (sender !is Player) {
@@ -109,7 +109,7 @@ class KitCommand(
                 .required("target", playerParser())
                 .permission("core.kits.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val kitId = context.get<String>("kitId")
                     val target = context.get<Player>("target")
 
@@ -139,7 +139,7 @@ class KitCommand(
             manager.commandBuilder("showkit")
                 .required("kitId", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val kitId = context.get<String>("kitId")
 
                     if (sender !is Player) {

@@ -6,12 +6,8 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.ItemStack
-import org.bukkit.util.io.BukkitObjectInputStream
-import org.bukkit.util.io.BukkitObjectOutputStream
 import org.bukkit.plugin.Plugin
 import com.github.berserkr2k.coreplugin.api.core.scheduler.RegionTaskScheduler
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.UUID
 import java.util.concurrent.CompletableFuture
@@ -126,26 +122,17 @@ class ShopDeliveryQueue(
     // =========================================================================
 
     private fun serializeItemStack(item: ItemStack): String {
-        try {
-            ByteArrayOutputStream().use { byteStream ->
-                BukkitObjectOutputStream(byteStream).use { bukkitStream ->
-                    bukkitStream.writeObject(item)
-                    return Base64.getEncoder().encodeToString(byteStream.toByteArray())
-                }
-            }
+        return try {
+            Base64.getEncoder().encodeToString(item.serializeAsBytes())
         } catch (e: Exception) {
             throw RuntimeException("Failed to serialize ItemStack", e)
         }
     }
 
     private fun deserializeItemStack(base64: String): ItemStack {
-        try {
+        return try {
             val bytes = Base64.getDecoder().decode(base64)
-            ByteArrayInputStream(bytes).use { byteStream ->
-                BukkitObjectInputStream(byteStream).use { bukkitStream ->
-                    return bukkitStream.readObject() as ItemStack
-                }
-            }
+            ItemStack.deserializeBytes(bytes)
         } catch (e: Exception) {
             throw RuntimeException("Failed to deserialize ItemStack", e)
         }

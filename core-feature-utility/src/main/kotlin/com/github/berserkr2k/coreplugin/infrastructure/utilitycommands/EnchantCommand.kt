@@ -1,10 +1,11 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
+import io.papermc.paper.registry.RegistryAccess
+import io.papermc.paper.registry.RegistryKey
 import org.bukkit.NamespacedKey
-import org.bukkit.Registry
-import org.bukkit.command.CommandSender
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
@@ -18,9 +19,11 @@ import org.incendo.cloud.suggestion.Suggestion
 
 class EnchantCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
+    private val enchantmentRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
+
     init {
         val enchantBuilder = manager.commandBuilder("enchant")
             .permission("core.utility.enchant")
@@ -29,7 +32,7 @@ class EnchantCommand(
         manager.command(
             enchantBuilder.literal("clear")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
@@ -50,7 +53,7 @@ class EnchantCommand(
         manager.command(
             enchantBuilder.literal("max")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
@@ -61,7 +64,7 @@ class EnchantCommand(
                         return@handler
                     }
                     val meta = item.itemMeta ?: return@handler
-                    for (enchant in Registry.ENCHANTMENT) {
+                    for (enchant in enchantmentRegistry) {
                         if (enchant.canEnchantItem(item)) {
                             meta.addEnchant(enchant, enchant.maxLevel, true)
                         }
@@ -72,11 +75,11 @@ class EnchantCommand(
         )
 
         // Component for /enchant remove <enchantment>
-        val enchantmentComponent = CommandComponent.builder<CommandSender, String>()
+        val enchantmentComponent = CommandComponent.builder<CommandSourceStack, String>()
             .name("enchantment")
             .parser(stringParser())
             .suggestionProvider(SuggestionProvider.blocking { _, _ ->
-                Registry.ENCHANTMENT.map { Suggestion.suggestion(it.key.key) }
+                enchantmentRegistry.map { Suggestion.suggestion(it.key.key) }
             })
             .required()
             .build()
@@ -86,7 +89,7 @@ class EnchantCommand(
             enchantBuilder.literal("remove")
                 .argument(enchantmentComponent)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
@@ -118,7 +121,7 @@ class EnchantCommand(
             enchantBuilder.literal("all")
                 .required("level", integerParser(0))
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
@@ -130,7 +133,7 @@ class EnchantCommand(
                     }
                     val level = context.get<Int>("level")
                     val meta = item.itemMeta ?: return@handler
-                    for (enchant in Registry.ENCHANTMENT) {
+                    for (enchant in enchantmentRegistry) {
                         meta.addEnchant(enchant, level, true)
                     }
                     item.itemMeta = meta
@@ -139,11 +142,11 @@ class EnchantCommand(
         )
 
         // Component for /enchant <args>
-        val argsComponent = CommandComponent.builder<CommandSender, String>()
+        val argsComponent = CommandComponent.builder<CommandSourceStack, String>()
             .name("args")
             .parser(greedyStringParser())
             .suggestionProvider(SuggestionProvider.blocking { _, _ ->
-                Registry.ENCHANTMENT.map { Suggestion.suggestion(it.key.key) }
+                enchantmentRegistry.map { Suggestion.suggestion(it.key.key) }
             })
             .required()
             .build()
@@ -153,7 +156,7 @@ class EnchantCommand(
             enchantBuilder
                 .argument(argsComponent)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
@@ -237,11 +240,11 @@ class EnchantCommand(
         }
         
         if (key != null) {
-            val enchant = Registry.ENCHANTMENT.get(key)
+            val enchant = enchantmentRegistry.get(key)
             if (enchant != null) return enchant
         }
 
-        for (enchant in Registry.ENCHANTMENT) {
+        for (enchant in enchantmentRegistry) {
             val nameKey = enchant.key.key.lowercase()
             if (nameKey == target || nameKey.replace("_", "") == target.replace("_", "")) {
                 return enchant

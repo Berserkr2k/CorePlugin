@@ -1,44 +1,27 @@
 package com.github.berserkr2k.coreplugin.platform.paper
 
+import com.github.berserkr2k.coreplugin.api.config.ItemConfig
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilder
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
-import com.github.berserkr2k.coreplugin.api.config.ItemConfig
+import com.github.berserkr2k.coreplugin.api.text.ColorUtility
+import io.papermc.paper.registry.RegistryAccess
+import io.papermc.paper.registry.RegistryKey
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
-import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemFlag
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
+import java.util.UUID
 
-@Suppress("DEPRECATION")
 class ItemBuilderFactoryImpl : ItemBuilderFactory {
 
-    override fun create(material: Material): ItemBuilder {
-        return ItemBuilderImpl(ItemStack(material))
-    }
+    private val enchantmentRegistry = RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)
 
-    override fun createSkull(): ItemBuilder {
-        return ItemBuilderImpl(ItemStack(Material.PLAYER_HEAD))
-    }
+    override fun create(material: Material): ItemBuilder = ItemBuilderImpl(ItemStack(material))
 
-    override fun fromItemStack(item: ItemStack): ItemBuilder {
-        return ItemBuilderImpl(item.clone())
-    }
+    override fun createSkull(): ItemBuilder = ItemBuilderImpl(ItemStack(Material.PLAYER_HEAD))
 
-    @Deprecated("Use create instead", ReplaceWith("create(material)"))
-    override fun builder(material: Material): ItemBuilder {
-        return create(material)
-    }
-
-    @Deprecated("Use fromItemStack instead", ReplaceWith("fromItemStack(itemStack)"))
-    override fun builder(itemStack: ItemStack): ItemBuilder {
-        return fromItemStack(itemStack)
-    }
-
-    @Deprecated("Use create instead", ReplaceWith("create(config)"))
-    override fun builder(config: ItemConfig): ItemBuilder {
-        return create(config)
-    }
+    override fun fromItemStack(item: ItemStack): ItemBuilder = ItemBuilderImpl(item.clone())
 
     override fun create(config: ItemConfig): ItemBuilder {
         val material = Material.matchMaterial(config.material) ?: Material.STONE
@@ -46,100 +29,60 @@ class ItemBuilderFactoryImpl : ItemBuilderFactory {
 
         builder.amount(config.amount)
 
-        val displayName = config.displayName
-        if (displayName != null) {
-            builder.name(com.github.berserkr2k.coreplugin.api.text.ColorUtility.parse(displayName))
-        }
+        config.displayName?.let { builder.name(ColorUtility.parse(it)) }
         if (config.lore.isNotEmpty()) {
-            builder.lore(com.github.berserkr2k.coreplugin.api.text.ColorUtility.parse(config.lore))
+            builder.lore(ColorUtility.parse(config.lore))
         }
 
         config.enchantments.forEach { (name, level) ->
             val key = NamespacedKey.fromString(name.lowercase()) ?: NamespacedKey.minecraft(name.lowercase())
-            val enchant = org.bukkit.Registry.ENCHANTMENT.get(key)
-            if (enchant != null) {
-                builder.enchant(enchant, level)
-            }
+            enchantmentRegistry.get(key)?.let { builder.enchant(it, level) }
         }
 
         config.itemFlags.forEach { flagName ->
             try {
-                val flag = ItemFlag.valueOf(flagName.uppercase())
-                builder.flag(flag)
-            } catch (e: Exception) {}
+                builder.flag(ItemFlag.valueOf(flagName.uppercase()))
+            } catch (_: Exception) {
+            }
         }
 
-        val customModelData = config.customModelData
-        if (customModelData != null) {
-            builder.customModelData(customModelData)
+        config.customModelData?.let { builder.customModelData(it) }
+        config.skullTexture?.let { builder.skullTexture(it) }
+        if (config.glow) {
+            builder.glint(true)
         }
 
-        val skullTexture = config.skullTexture
-        if (skullTexture != null) {
-            builder.skullTexture(skullTexture)
-        }
-
-        // Apply remaining properties for backward compatibility
         if (builder is ItemBuilderImpl) {
             builder.unbreakable(config.unbreakable)
-            
-            if (config.glow) {
-                builder.glow(true)
-            }
-            val potionType = config.potionType
-            if (potionType != null) {
-                builder.potionType(potionType)
-            }
-            val leatherColor = config.leatherColor
-            if (leatherColor != null) {
-                builder.leatherColor(leatherColor)
-            }
-            val damage = config.damage
-            if (damage != null) {
-                builder.damage(damage)
-            }
-            
+            config.potionType?.let { builder.potionType(it) }
+            config.leatherColor?.let { builder.leatherColor(it) }
+            config.damage?.let { builder.damage(it) }
+
             val skullOwner = config.skullOwner
             val skullUuid = config.skullUuid
             if (skullOwner != null && config.skullTexture == null) {
-                builder.skullOwner(skullOwner)
+                builder.applySkullOwner(skullOwner)
             } else if (skullUuid != null && config.skullTexture == null) {
                 try {
-                    val uuid = java.util.UUID.fromString(skullUuid)
+                    val uuid = UUID.fromString(skullUuid)
                     builder.writeNBT(
                         NamespacedKey("coreplugin", "skull_uuid"),
                         PersistentDataType.STRING,
                         uuid.toString()
                     )
-                } catch (e: Exception) {}
+                } catch (_: Exception) {
+                }
             }
         }
 
         config.pdc.forEach { (key, value) ->
             val namespacedKey = if (key.contains(":")) {
                 val parts = key.split(":", limit = 2)
-                NamespacedKey(parts[0].lowercase(), parts[1].lowercase())
+                NamespacedKey(parts[0], parts[1])
             } else {
-                NamespacedKey("coreplugin", key.lowercase())
+                NamespacedKey("coreplugin", key)
             }
-
-            when {
-                value.equals("true", ignoreCase = true) -> {
-                    builder.writeNBT(namespacedKey, PersistentDataType.BOOLEAN, true)
-                }
-                value.equals("false", ignoreCase = true) -> {
-                    builder.writeNBT(namespacedKey, PersistentDataType.BOOLEAN, false)
-                }
-                value.toIntOrNull() != null -> {
-                    builder.writeNBT(namespacedKey, PersistentDataType.INTEGER, value.toInt())
-                }
-                value.toDoubleOrNull() != null -> {
-                    builder.writeNBT(namespacedKey, PersistentDataType.DOUBLE, value.toDouble())
-                }
-                else -> {
-                    builder.writeNBT(namespacedKey, PersistentDataType.STRING, value)
-                }
-            }
+            builder.writeNBT(namespacedKey, PersistentDataType.STRING, value)
         }
 
         return builder

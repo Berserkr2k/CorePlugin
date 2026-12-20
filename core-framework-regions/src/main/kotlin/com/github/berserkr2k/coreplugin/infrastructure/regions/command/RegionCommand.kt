@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.regions.command
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.framework.regions.RegionFlags
 import com.github.berserkr2k.coreplugin.infrastructure.regions.WorldIndexRegistry
 import com.github.berserkr2k.coreplugin.infrastructure.regions.RegionConfig
@@ -10,7 +11,6 @@ import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.api.protection.permissions.Permissions
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -26,7 +26,7 @@ import kotlinx.coroutines.GlobalScope
 
 class RegionCommand(
     private val plugin: Plugin,
-    private val commandManager: CommandManager<CommandSender>,
+    private val commandManager: CommandManager<CommandSourceStack>,
     private val regionManager: RegionManager,
     private val messageService: MessageService,
     private val regionTaskScheduler: RegionTaskScheduler,
@@ -45,8 +45,8 @@ class RegionCommand(
         val regionBuilder = commandManager.commandBuilder("region")
             .permission(Permissions.REGION_SETUP)
 
-        val pos1Handler = { context: org.incendo.cloud.context.CommandContext<CommandSender> ->
-            val sender = context.sender()
+        val pos1Handler = { context: org.incendo.cloud.context.CommandContext<CommandSourceStack> ->
+            val sender = context.sender().sender
             if (sender !is Player) {
                 messageService.send(sender, CoreMessages.ONLY_PLAYERS)
             } else {
@@ -65,8 +65,8 @@ class RegionCommand(
             }
         }
 
-        val pos2Handler = { context: org.incendo.cloud.context.CommandContext<CommandSender> ->
-            val sender = context.sender()
+        val pos2Handler = { context: org.incendo.cloud.context.CommandContext<CommandSourceStack> ->
+            val sender = context.sender().sender
             if (sender !is Player) {
                 messageService.send(sender, CoreMessages.ONLY_PLAYERS)
             } else {
@@ -117,7 +117,7 @@ class RegionCommand(
                 .required("id", StringParser.stringParser())
                 .required("priority", IntegerParser.integerParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -176,7 +176,7 @@ class RegionCommand(
             regionBuilder.literal("delete")
                 .required("id", StringParser.stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val id = context.get<String>("id").lowercase()
 
                     regionManager.removePlatformRegion(id).thenAccept { success ->
@@ -202,8 +202,8 @@ class RegionCommand(
         )
 
         // 5. /region flag <id> & /region edit <id>
-        val editHandler = { context: org.incendo.cloud.context.CommandContext<CommandSender> ->
-            val sender = context.sender()
+        val editHandler = { context: org.incendo.cloud.context.CommandContext<CommandSourceStack> ->
+            val sender = context.sender().sender
             if (sender !is Player) {
                 messageService.send(sender, CoreMessages.ONLY_PLAYERS)
             } else {
@@ -234,7 +234,7 @@ class RegionCommand(
         commandManager.command(
             regionBuilder.literal("reload")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")
                         kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.Default) {
@@ -297,7 +297,7 @@ class RegionCommand(
             regionBuilder.literal("info")
                 .optional("id", StringParser.stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val idOpt = context.optional<String>("id")
 
                     val dto = if (idOpt.isPresent) {
@@ -348,7 +348,7 @@ class RegionCommand(
             regionBuilder.literal("debug")
                 .literal("here")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -371,7 +371,7 @@ class RegionCommand(
             regionBuilder.literal("debug")
                 .literal("flags")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) return@handler
                     messageService.send(
                         sender,

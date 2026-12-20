@@ -164,7 +164,7 @@ class TrailGuis(
                         regionTaskScheduler.runAtEntity(p, Runnable {
                             val soundEnum = try {
                                 val snd = clearBtnConfig.sound
-                                if (snd != null) Sound.valueOf(snd.uppercase()) else Sound.BLOCK_LAVA_EXTINGUISH
+                                com.github.berserkr2k.coreplugin.api.core.util.SoundResolver.resolve(snd, Sound.BLOCK_LAVA_EXTINGUISH)
                             } catch (e: Exception) {
                                 Sound.BLOCK_LAVA_EXTINGUISH
                             }

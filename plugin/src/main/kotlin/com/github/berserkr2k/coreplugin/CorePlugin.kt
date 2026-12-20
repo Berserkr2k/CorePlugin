@@ -29,7 +29,8 @@ import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.Protecti
 import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.RegionTrackingListener
 import org.bukkit.plugin.java.JavaPlugin
 import java.nio.file.Path
-import org.incendo.cloud.paper.LegacyPaperCommandManager
+import io.papermc.paper.command.brigadier.CommandSourceStack
+import org.incendo.cloud.paper.PaperCommandManager
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.bukkit.command.CommandSender
 import org.bukkit.Bukkit
@@ -44,7 +45,7 @@ class CorePlugin(
         private set
     lateinit var placeholderBridge: LegacyPlaceholderBridge
         private set
-    lateinit var commandManager: LegacyPaperCommandManager<CommandSender>
+    lateinit var commandManager: PaperCommandManager<CommandSourceStack>
         private set
     lateinit var reloadCoordinator: com.github.berserkr2k.coreplugin.api.core.lifecycle.ReloadCoordinator
         private set
@@ -115,10 +116,9 @@ class CorePlugin(
         com.github.berserkr2k.coreplugin.common.gui.MenuManager.init(this)
 
         // Inicializar el orquestador de comandos nativos de Brigadier en Cloud v2
-        commandManager = LegacyPaperCommandManager.createNative(
-            this,
-            ExecutionCoordinator.simpleCoordinator()
-        )
+        commandManager = PaperCommandManager.builder()
+            .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
+            .buildOnEnable(this)
 
         val validationEngine = com.github.berserkr2k.coreplugin.infrastructure.validation.ValidationEngine()
         val configService = com.github.berserkr2k.coreplugin.infrastructure.config.ConfigServiceImpl(

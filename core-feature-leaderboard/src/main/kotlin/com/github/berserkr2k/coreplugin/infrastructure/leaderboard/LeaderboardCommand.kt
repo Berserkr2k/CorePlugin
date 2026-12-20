@@ -1,6 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.leaderboard
 
-import org.bukkit.command.CommandSender
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.entity.Player
 import org.bukkit.entity.ArmorStand
 import org.bukkit.entity.EntityType
@@ -20,7 +20,7 @@ import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import com.github.berserkr2k.coreplugin.api.protection.permissions.Permissions
 
 class LeaderboardCommand(
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val leaderboardService: LeaderboardService,
     private val messageService: MessageService,
     private val plugin: Plugin,
@@ -39,7 +39,7 @@ class LeaderboardCommand(
                 .optional("rank", integerParser())
                 .permission(Permissions.LEADERBOARD_SETUP)
                 .handler { context ->
-                    val player = context.sender() as? Player ?: return@handler
+                    val player = context.sender().sender as? Player ?: return@handler
                     val id = context.get<String>("id")
                     val rank = context.getOrDefault("rank", 1)
 
@@ -103,7 +103,7 @@ class LeaderboardCommand(
                 .required("rank", integerParser())
                 .permission(Permissions.LEADERBOARD_SETUP)
                 .handler { context ->
-                    val player = context.sender() as? Player ?: return@handler
+                    val player = context.sender().sender as? Player ?: return@handler
                     val id = context.get<String>("id")
                     val rank = context.get<Int>("rank")
 
@@ -135,7 +135,7 @@ class LeaderboardCommand(
                 .literal("reload")
                 .permission(Permissions.LEADERBOARD_SETUP)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")
                         GlobalScope.launch(Dispatchers.Default) {

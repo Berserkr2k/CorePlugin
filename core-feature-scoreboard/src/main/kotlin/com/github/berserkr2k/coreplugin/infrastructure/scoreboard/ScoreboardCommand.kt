@@ -1,10 +1,10 @@
 package com.github.berserkr2k.coreplugin.infrastructure.scoreboard
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.infrastructure.scoreboard.ScoreboardMessages
 import com.github.berserkr2k.coreplugin.common.ColorUtility
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.CommandManager
 import kotlinx.coroutines.GlobalScope
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 
 class ScoreboardCommand(
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val scoreboardService: ScoreboardService,
     private val messageService: MessageService,
     private val reloadCoordinator: com.github.berserkr2k.coreplugin.api.core.lifecycle.ReloadCoordinator?
@@ -30,7 +30,7 @@ class ScoreboardCommand(
         // 1. /sidebar -> toggles visibility
         manager.command(
             sidebarBuilder.handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 if (sender !is Player) {
                     messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                     return@handler
@@ -51,7 +51,7 @@ class ScoreboardCommand(
         manager.command(
             sidebarBuilder.literal("toggle")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -77,7 +77,7 @@ class ScoreboardCommand(
                 .literal("reload")
                 .permission("core.scoreboard.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")
                         GlobalScope.launch(Dispatchers.Default) {

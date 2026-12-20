@@ -151,7 +151,7 @@ class SpawnService(
                 regionTaskScheduler.runAtLocation(destination, Runnable {
                     messageService.send(player, SpawnMessages.SUCCESS)
                     val soundName = config.teleportSound
-                    val sound = try { Sound.valueOf(soundName.uppercase()) } catch (e: Exception) { Sound.ENTITY_ENDERMAN_TELEPORT }
+                    val sound = com.github.berserkr2k.coreplugin.api.core.util.SoundResolver.resolve(soundName, Sound.ENTITY_ENDERMAN_TELEPORT)
                     player.playSound(destination, sound, 1.0f, 1.0f)
                 })
             } else {

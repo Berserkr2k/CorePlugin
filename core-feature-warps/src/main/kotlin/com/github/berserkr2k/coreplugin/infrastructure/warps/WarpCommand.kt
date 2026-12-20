@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.warps
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.framework.menu.*
 import com.github.berserkr2k.coreplugin.api.framework.item.*
@@ -9,7 +10,6 @@ import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import org.bukkit.Material
 import org.bukkit.Sound
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 class WarpCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val warpService: WarpService,
     private val messageService: MessageService,
     private val menuService: MenuService,
@@ -36,7 +36,7 @@ class WarpCommand(
                 .permission("core.warps.set")
                 .required("name", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -63,7 +63,7 @@ class WarpCommand(
                 .permission("core.warps.delete")
                 .required("name", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val name = context.get<String>("name")
                     
                     if (warpService.deleteWarp(name)) {
@@ -80,7 +80,7 @@ class WarpCommand(
                 .permission("core.warps.use")
                 .optional("name", stringParser())
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler
@@ -108,7 +108,7 @@ class WarpCommand(
                 .literal("reload")
                 .permission("core.warps.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                       if (reloadCoordinator != null) {
                         coroutineScope.launch {
                             try {

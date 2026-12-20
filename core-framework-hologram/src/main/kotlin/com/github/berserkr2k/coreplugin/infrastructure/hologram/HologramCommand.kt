@@ -1,7 +1,7 @@
 package com.github.berserkr2k.coreplugin.infrastructure.hologram
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.Location
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -17,7 +17,7 @@ import kotlinx.coroutines.GlobalScope
 
 class HologramCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val hologramService: HologramService,
     private val messageService: MessageService,
     private val reloadCoordinator: com.github.berserkr2k.coreplugin.api.core.lifecycle.ReloadCoordinator? = null
@@ -33,7 +33,7 @@ class HologramCommand(
                 .required("text", greedyStringParser())
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, HologramMessages.ONLY_PLAYERS)
                         return@handler
@@ -55,7 +55,7 @@ class HologramCommand(
                 .required("id", stringParser())
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val id = context.get<String>("id")
                     if (hologramService.deleteHologram(id)) {
                         messageService.send(sender, HologramMessages.DELETED, PlaceholderContext.of("id" to id))
@@ -72,7 +72,7 @@ class HologramCommand(
                 .literal("list")
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val holos = hologramService.getActiveHolograms()
                     if (holos.isEmpty()) {
                         messageService.send(sender, HologramMessages.LIST_EMPTY)
@@ -104,7 +104,7 @@ class HologramCommand(
                 .required("text", greedyStringParser())
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val id = context.get<String>("id")
                     val rawText = context.get<String>("text")
                     val lines = rawText.split("|").map { it.trim() }
@@ -125,7 +125,7 @@ class HologramCommand(
                 .required("id", stringParser())
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, HologramMessages.ONLY_PLAYERS)
                         return@handler
@@ -147,7 +147,7 @@ class HologramCommand(
                 .required("id", stringParser())
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, HologramMessages.ONLY_PLAYERS)
                         return@handler
@@ -195,7 +195,7 @@ class HologramCommand(
                 .literal("reload")
                 .permission(Permissions.HOLOGRAM_ADMIN)
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     messageService.send(sender, HologramMessages.RELOAD_START)
                     if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")

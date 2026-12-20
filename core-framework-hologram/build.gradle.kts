@@ -9,6 +9,7 @@ configurations.configureEach {
 }
 
 dependencies {
+    compileOnly(libs.cloud.paper)
     implementation(project(":core-api"))
     paperweight.paperDevBundle(libs.versions.paper.get())
 }

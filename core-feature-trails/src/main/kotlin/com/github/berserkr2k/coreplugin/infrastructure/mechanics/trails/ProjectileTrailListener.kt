@@ -246,7 +246,7 @@ class ProjectileTrailListener(
         val builder = ParticleBuilder(particleType)
             .count(count)
             .offset(offsetX + randX, offsetY + randY, offsetZ + randZ)
-            .extra(activeSpeed)
+            .speed(activeSpeed)
 
         if (cachedDataType != CachedParticleDataType.NONE) {
             try {

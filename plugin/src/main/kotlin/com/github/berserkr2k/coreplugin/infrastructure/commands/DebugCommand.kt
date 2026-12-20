@@ -1,11 +1,11 @@
 package com.github.berserkr2k.coreplugin.infrastructure.commands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.lifecycle.ReloadCoordinator
 import com.github.berserkr2k.coreplugin.infrastructure.message.FeatureMessageRegistry
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
-import org.bukkit.command.CommandSender
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 class DebugCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val reloadCoordinator: ReloadCoordinator,
     private val messageRegistry: FeatureMessageRegistry,
     private val configService: ConfigService,
@@ -34,7 +34,7 @@ class DebugCommand(
         manager.command(
             debugBuilder.literal("messages")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val features = messageRegistry.getRegisteredFeatures()
                     val totalCached = messageRegistry.getCachedComponentsCount()
                     
@@ -59,7 +59,7 @@ class DebugCommand(
         manager.command(
             debugBuilder.literal("configs")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val sb = StringBuilder()
                     sb.append("<dark_gray>======================================================</dark_gray>\n")
                     sb.append("<yellow><bold>          CONFIGURATION REGISTRY DIAGNOSTICS</bold></yellow>\n")
@@ -79,7 +79,7 @@ class DebugCommand(
         manager.command(
             debugBuilder.literal("reload")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     messageService.sendRaw(sender, "<gold>⚙️ Iniciando recarga asíncrona de todos los módulos...</gold>")
                     
                     coroutineScope.launch {

@@ -1,9 +1,9 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -11,7 +11,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
 
 class EnderChestCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
 
@@ -20,7 +20,7 @@ class EnderChestCommand(
             .optional("target", playerParser())
             .permission("core.utility.enderchest")
             .handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 if (sender !is Player) {
                     messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                     return@handler

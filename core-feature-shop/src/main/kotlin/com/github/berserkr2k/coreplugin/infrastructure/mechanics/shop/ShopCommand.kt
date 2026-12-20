@@ -1,11 +1,11 @@
 package com.github.berserkr2k.coreplugin.infrastructure.mechanics.shop
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.parser.standard.StringParser.stringParser
@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 
 class ShopCommand(
-    private val commandManager: CommandManager<CommandSender>,
+    private val commandManager: CommandManager<CommandSourceStack>,
     private val shopManager: ShopManager,
     private val priceEngine: ShopPriceEngine,
     private val shopService: com.github.berserkr2k.coreplugin.api.framework.shop.ShopService,
@@ -71,7 +71,7 @@ class ShopCommand(
             .optional("category", stringParser())
             .permission("core.shop.use")
             .handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 if (sender !is Player) {
                     messageService.send(sender, ShopMessages.ONLY_PLAYERS)
                     return@handler
@@ -102,7 +102,7 @@ class ShopCommand(
             .literal("reload")
             .permission("core.shop.admin")
             .handler { context ->
-                val sender = context.sender()
+                val sender = context.sender().sender
                 messageService.send(sender, ShopMessages.RELOAD_STARTING)
                 
                 if (reloadCoordinator != null) {

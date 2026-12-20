@@ -927,8 +927,8 @@ class ShopGuis(
         val shopMeta = shopItem.itemMeta ?: return true
 
         // Comparar CustomModelData
-        val playerCmd = if (playerMeta.hasCustomModelData()) playerMeta.customModelData else null
-        val shopCmd = if (shopMeta.hasCustomModelData()) shopMeta.customModelData else null
+        val playerCmd = if (playerMeta.hasCustomModelDataComponent()) playerMeta.customModelDataComponent.floats else emptyList()
+        val shopCmd = if (shopMeta.hasCustomModelDataComponent()) shopMeta.customModelDataComponent.floats else emptyList()
         if (playerCmd != shopCmd) return false
 
         // Comparar Encantamientos

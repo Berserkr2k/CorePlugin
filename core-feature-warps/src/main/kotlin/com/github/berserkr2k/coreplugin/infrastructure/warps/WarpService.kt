@@ -151,7 +151,7 @@ class WarpService(
             if (success) {
                 messageService.send(player, WarpMessages.SUCCESS, PlaceholderContext.of("name" to warp.name))
                 val soundName = wConfig.teleportSound
-                val sound = try { Sound.valueOf(soundName) } catch (e: Exception) { Sound.ENTITY_ENDERMAN_TELEPORT }
+                val sound = com.github.berserkr2k.coreplugin.api.core.util.SoundResolver.resolve(soundName, Sound.ENTITY_ENDERMAN_TELEPORT)
                 player.playSound(loc, sound, 1.0f, 1.0f)
 
                 if (wConfig.cooldownSeconds > 0) {

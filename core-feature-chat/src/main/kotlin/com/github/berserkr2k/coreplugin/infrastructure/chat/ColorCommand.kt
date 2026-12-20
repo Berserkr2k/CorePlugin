@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.chat
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.framework.menu.*
 import com.github.berserkr2k.coreplugin.api.framework.item.*
@@ -14,7 +15,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.Sound
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -22,7 +22,7 @@ import com.github.berserkr2k.coreplugin.api.core.scheduler.RegionTaskScheduler
 
 class ColorCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val profileRegistry: ProfileRegistry,
     private val chatModule: ChatModule,
     private val messageService: MessageService,
@@ -37,7 +37,7 @@ class ColorCommand(
             manager.commandBuilder("color")
                 .permission("core.chat.color.use")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler

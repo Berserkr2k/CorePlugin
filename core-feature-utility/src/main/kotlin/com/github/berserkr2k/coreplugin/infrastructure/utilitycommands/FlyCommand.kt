@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import org.bukkit.command.CommandSender
@@ -10,7 +11,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
 
 class FlyCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val utilityService: UtilityService,
     private val messageService: MessageService
 ) {
@@ -21,7 +22,7 @@ class FlyCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.fly")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetOpt = context.optional<Player>("target")
 
                     if (targetOpt.isPresent) {

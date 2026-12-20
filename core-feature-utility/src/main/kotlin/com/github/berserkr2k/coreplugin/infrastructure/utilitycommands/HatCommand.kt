@@ -1,15 +1,15 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import org.bukkit.Material
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
 
 class HatCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
 
@@ -18,7 +18,7 @@ class HatCommand(
             manager.commandBuilder("hat")
                 .permission("core.utility.hat")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler

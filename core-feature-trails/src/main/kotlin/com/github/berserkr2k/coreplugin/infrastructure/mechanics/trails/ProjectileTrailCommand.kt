@@ -1,8 +1,8 @@
 package com.github.berserkr2k.coreplugin.infrastructure.mechanics.trails
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.incendo.cloud.CommandManager
 import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 
 class ProjectileTrailCommand(
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val trailManager: ProjectileTrailManager,
     private val messageService: com.github.berserkr2k.coreplugin.api.core.message.MessageService,
     private val menuService: com.github.berserkr2k.coreplugin.api.framework.menu.MenuService,
@@ -29,7 +29,7 @@ class ProjectileTrailCommand(
         manager.command(
             manager.commandBuilder("trail")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, TrailMessages.ONLY_PLAYERS)
                         return@handler
@@ -42,7 +42,7 @@ class ProjectileTrailCommand(
         manager.command(
             manager.commandBuilder("trails")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, TrailMessages.ONLY_PLAYERS)
                         return@handler
@@ -58,7 +58,7 @@ class ProjectileTrailCommand(
                 .literal("reload")
                 .permission("core.trail.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                      if (reloadCoordinator != null) {
                         @Suppress("OPT_IN_USAGE")
                         GlobalScope.launch(Dispatchers.Default) {
@@ -125,7 +125,7 @@ class ProjectileTrailCommand(
                 .required("trailId", stringParser())
                 .permission("core.trail.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val target = context.get<Player>("target")
                     val trailId = context.get<String>("trailId").lowercase()
 
@@ -162,7 +162,7 @@ class ProjectileTrailCommand(
                 .required("target", playerParser())
                 .permission("core.trail.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val target = context.get<Player>("target")
 
                     trailManager.savePlayerTrail(target.uniqueId, null).thenRun {

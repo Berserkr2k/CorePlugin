@@ -1,12 +1,11 @@
 package com.github.berserkr2k.coreplugin.infrastructure.leaderboard
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilder
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
-import com.github.berserkr2k.coreplugin.api.framework.item.lore
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.persistence.PersistentDataType
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -14,7 +13,7 @@ import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 
 class ArmorStandEditorCommand(
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val leaderboardService: LeaderboardService,
     private val messageService: MessageService,
     private val menuService: MenuService,
@@ -29,7 +28,7 @@ class ArmorStandEditorCommand(
                .literal("editor")
                .permission(editorConfig.permissionUseEditor)
                .handler { context ->
-                    val player = context.sender() as? Player ?: return@handler
+                    val player = context.sender().sender as? Player ?: return@handler
                     
                     val key = NamespacedKey(plugin, "stand_editor_tool")
                     val item = itemBuilderFactory.create(Material.valueOf(editorConfig.editorItemMaterial))

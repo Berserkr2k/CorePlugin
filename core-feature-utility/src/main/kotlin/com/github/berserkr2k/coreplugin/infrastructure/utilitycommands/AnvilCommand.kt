@@ -1,15 +1,17 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
+import com.github.berserkr2k.coreplugin.api.core.util.SoundResolver
 import org.bukkit.Sound
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
+import org.bukkit.inventory.MenuType
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
 
 class AnvilCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val utilityService: UtilityService,
     private val messageService: MessageService
 ) {
@@ -19,24 +21,20 @@ class AnvilCommand(
             manager.commandBuilder("anvil")
                 .permission("core.utility.anvil")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, UtilityMessages.ONLY_PLAYERS)
                         return@handler
                     }
 
-                    // Abrir yunque virtual usando la localización del jugador para el plano de región
-                    sender.openAnvil(sender.location, true)
+                    MenuType.ANVIL.builder()
+                        .location(sender.location)
+                        .checkReachable(false)
+                        .build(sender)
+                        .open()
 
-                    // Reproducir sonido configurado en utility.conf
-                    try {
-                        val soundName = utilityService.config.anvil.sound
-                        val sound = Sound.valueOf(soundName)
-                        sender.playSound(sender.location, sound, 1.0f, 1.0f)
-                    } catch (e: IllegalArgumentException) {
-                        plugin.logger.warning("Sonido inválido en la configuración de utilidades: ${utilityService.config.anvil.sound}. Usando BLOCK_ANVIL_PLACE como fallback.")
-                        sender.playSound(sender.location, Sound.BLOCK_ANVIL_PLACE, 1.0f, 1.0f)
-                    }
+                    val sound = SoundResolver.resolve(utilityService.config.anvil.sound, Sound.BLOCK_ANVIL_PLACE)
+                    sender.playSound(sender.location, sound, 1.0f, 1.0f)
 
                     messageService.send(sender, UtilityMessages.ANVIL_OPENED)
                 }

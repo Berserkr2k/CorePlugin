@@ -65,7 +65,7 @@ class NotificationServiceImpl(
 
     override fun playSound(audience: Audience, sound: Sound, volume: Float, pitch: Float) {
         val adventureSound = net.kyori.adventure.sound.Sound.sound(
-            org.bukkit.NamespacedKey.minecraft(sound.name().lowercase()),
+            sound,
             net.kyori.adventure.sound.Sound.Source.MASTER,
             volume,
             pitch

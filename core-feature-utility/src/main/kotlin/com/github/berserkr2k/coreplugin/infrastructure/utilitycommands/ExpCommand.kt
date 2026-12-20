@@ -1,10 +1,10 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
-import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -13,7 +13,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
 
 class ExpCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
 
@@ -26,7 +26,7 @@ class ExpCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.exp")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetOpt = context.optional<Player>("target")
 
                     val target = if (targetOpt.isPresent) {
@@ -65,7 +65,7 @@ class ExpCommand(
                 .required("amount", integerParser(0))
                 .permission("core.utility.exp.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val target = context.get<Player>("target")
                     val amount = context.get<Int>("amount")
 
@@ -101,7 +101,7 @@ class ExpCommand(
                 .required("amount", integerParser())
                 .permission("core.utility.exp.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val target = context.get<Player>("target")
                     val amount = context.get<Int>("amount")
 
@@ -138,7 +138,7 @@ class ExpCommand(
                 .required("target", playerParser())
                 .permission("core.utility.exp.admin")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val target = context.get<Player>("target")
 
                     ExperienceMath.setPlayerXp(target, 0)

@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import org.bukkit.command.CommandSender
@@ -11,7 +12,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
 
 class SpeedCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
 
@@ -23,7 +24,7 @@ class SpeedCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.speed")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val speed = context.get<Int>("speed")
                     val targetOpt = context.optional<Player>("target")
 
@@ -39,7 +40,7 @@ class SpeedCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.speed")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val speed = context.get<Int>("speed")
                     val targetOpt = context.optional<Player>("target")
 
@@ -55,7 +56,7 @@ class SpeedCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.speed")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val speed = context.get<Int>("speed")
                     val targetOpt = context.optional<Player>("target")
 
@@ -70,7 +71,7 @@ class SpeedCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.speed")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetOpt = context.optional<Player>("target")
 
                     handleSpeedReset(sender, targetOpt.orElse(null))

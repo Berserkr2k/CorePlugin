@@ -115,7 +115,7 @@ object ArmorStandEditorGui {
                 hasBasePlate = stand.hasBasePlate(),
                 isVisible = stand.isVisible,
                 hasGravity = stand.hasGravity(),
-                isInvulnerable = stand.isInvulnerable,
+                isInvulnerable = stand.isMarkedInvulnerable,
                 equipment = equipMap
             )
             messageService.send(p, LeaderboardMessages.COPIED)
@@ -330,7 +330,7 @@ object ArmorStandEditorGui {
             "%baseplate_status%" to if (stand.hasBasePlate()) yes else no,
             "%small_status%" to if (stand.isSmall) yes else no,
             "%gravity_status%" to if (stand.hasGravity()) yes else no,
-            "%invulnerable_status%" to if (stand.isInvulnerable) yes else no
+            "%invulnerable_status%" to if (stand.isMarkedInvulnerable) yes else no
         )
  
         val builder = menuService.createBuilder()
@@ -358,7 +358,7 @@ object ArmorStandEditorGui {
             openPropertiesMenu(plugin, p, stand)
         }
         builder.registerAction("toggle_invulnerable") { p ->
-            stand.isInvulnerable = !stand.isInvulnerable
+            stand.isInvulnerable = !stand.isMarkedInvulnerable
             openPropertiesMenu(plugin, p, stand)
         }
         builder.registerAction("back_to_main") { p -> open(plugin, p, stand) }

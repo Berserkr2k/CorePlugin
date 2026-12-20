@@ -1,4 +1,4 @@
 dependencies {
     compileOnly(libs.paper)
-    api(libs.cloud.paper)
+    compileOnly(libs.cloud.core)
 }

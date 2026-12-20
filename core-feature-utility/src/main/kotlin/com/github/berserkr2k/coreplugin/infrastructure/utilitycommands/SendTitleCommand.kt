@@ -1,6 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
-import org.bukkit.command.CommandSender
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import org.bukkit.entity.Player
 import org.bukkit.plugin.Plugin
 import org.incendo.cloud.CommandManager
@@ -11,7 +11,7 @@ import com.github.berserkr2k.coreplugin.api.core.notification.NotificationServic
 
 class SendTitleCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val utilityService: UtilityService,
     private val messageService: MessageService,
     private val notificationService: NotificationService

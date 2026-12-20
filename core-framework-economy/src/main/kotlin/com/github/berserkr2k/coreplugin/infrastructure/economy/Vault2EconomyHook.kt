@@ -58,21 +58,24 @@ class Vault2EconomyHook(private val economyService: EconomyService) : Economy {
 
     @Deprecated("Deprecated in VaultUnlocked")
     override fun format(amount: BigDecimal, currency: String): String {
-        return format(amount)
+        return economyService.formatBalance(primaryCurrencyId, amount)
     }
 
     override fun format(pluginName: String, amount: BigDecimal, currency: String): String {
         return format(pluginName, amount)
     }
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun getBalance(pluginName: String, accountID: UUID): BigDecimal {
         return economyService.getBalance(accountID, primaryCurrencyId)
     }
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun getBalance(pluginName: String, accountID: UUID, world: String): BigDecimal {
-        return getBalance(pluginName, accountID)
+        return economyService.getBalance(accountID, primaryCurrencyId)
     }
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun getBalance(pluginName: String, accountID: UUID, world: String, currency: String): BigDecimal {
         val curId = if (economyService.currencies.containsKey(currency)) currency else primaryCurrencyId
         return economyService.getBalance(accountID, curId)
@@ -83,7 +86,7 @@ class Vault2EconomyHook(private val economyService: EconomyService) : Economy {
     override fun hasAccount(accountID: UUID): Boolean = true
 
     override fun has(pluginName: String, accountID: UUID, amount: BigDecimal): Boolean {
-        return getBalance(pluginName, accountID) >= amount
+        return economyService.getBalance(accountID, primaryCurrencyId) >= amount
     }
 
     override fun has(pluginName: String, accountID: UUID, worldName: String, amount: BigDecimal): Boolean {
@@ -91,7 +94,8 @@ class Vault2EconomyHook(private val economyService: EconomyService) : Economy {
     }
 
     override fun has(pluginName: String, accountID: UUID, worldName: String, currency: String, amount: BigDecimal): Boolean {
-        return getBalance(pluginName, accountID, worldName, currency) >= amount
+        val curId = if (economyService.currencies.containsKey(currency)) currency else primaryCurrencyId
+        return economyService.getBalance(accountID, curId) >= amount
     }
 
     override fun hasCurrency(currency: String): Boolean = economyService.currencies.containsKey(currency)
@@ -104,10 +108,13 @@ class Vault2EconomyHook(private val economyService: EconomyService) : Economy {
 
     override fun currencies(): Collection<String> = economyService.currencies.keys
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun createAccount(accountID: UUID, name: String): Boolean = true
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun createAccount(accountID: UUID, name: String, player: Boolean): Boolean = true
 
+    @Deprecated("Required by VaultUnlocked interface")
     override fun createAccount(accountID: UUID, name: String, worldName: String): Boolean = true
 
     override fun createAccount(accountID: UUID, name: String, worldName: String, player: Boolean): Boolean = true

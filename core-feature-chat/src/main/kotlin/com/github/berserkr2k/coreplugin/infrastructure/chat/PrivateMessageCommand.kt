@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.chat
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.CoreMessages
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
@@ -19,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 class PrivateMessageCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val profileRegistry: ProfileRegistry,
     private val messageService: MessageService
 ) {
@@ -35,7 +36,7 @@ class PrivateMessageCommand(
                     .required("target", playerParser())
                     .required("message", greedyStringParser())
                     .handler { context ->
-                        val sender = context.sender()
+                        val sender = context.sender().sender
                         val target = context.get<Player>("target")
                         val message = context.get<String>("message")
 
@@ -57,7 +58,7 @@ class PrivateMessageCommand(
                     .permission("core.chat.pm")
                     .required("message", greedyStringParser())
                     .handler { context ->
-                        val sender = context.sender()
+                        val sender = context.sender().sender
                         if (sender !is Player) {
                             messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                             return@handler
@@ -86,7 +87,7 @@ class PrivateMessageCommand(
             manager.commandBuilder("socialspy")
                 .permission("core.chat.socialspy")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     if (sender !is Player) {
                         messageService.send(sender, CoreMessages.ONLY_PLAYERS)
                         return@handler

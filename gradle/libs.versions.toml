@@ -11,6 +11,7 @@ placeholderapi = "2.12.2"
 vault-unlocked = "2.16"
 configurate = "4.2.0"
 cloud = "2.0.1"
+cloud-core = "2.1.0"
 junit = "5.14.5"
 mockito = "5.25.0"
 archunit = "1.5.1"
@@ -29,6 +30,7 @@ postgresql-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgre
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
 vault-unlocked = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.ref = "vault-unlocked" }
 configurate-hocon = { module = "org.spongepowered:configurate-hocon", version.ref = "configurate" }
+cloud-core = { module = "org.incendo:cloud-core", version.ref = "cloud-core" }
 cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud" }
 
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }

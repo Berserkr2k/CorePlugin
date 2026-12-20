@@ -204,7 +204,7 @@ class KitGuis(
             .onClick { p ->
                 backBtnConfig.sound?.let { sound ->
                     try {
-                        p.playSound(p.location, Sound.valueOf(sound.uppercase()), 1.0f, 1.0f)
+                        p.playSound(p.location, com.github.berserkr2k.coreplugin.api.core.util.SoundResolver.resolve(sound), 1.0f, 1.0f)
                     } catch (e: Exception) {}
                 }
                 openKitSelector(p, menuService, itemBuilderFactory)
@@ -256,7 +256,7 @@ class KitGuis(
             .onClick { p ->
                 claimBtnConfig.sound?.let { sound ->
                     try {
-                        p.playSound(p.location, Sound.valueOf(sound.uppercase()), 1.0f, 1.0f)
+                        p.playSound(p.location, com.github.berserkr2k.coreplugin.api.core.util.SoundResolver.resolve(sound), 1.0f, 1.0f)
                     } catch (e: Exception) {}
                 }
                 p.closeInventory()

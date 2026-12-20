@@ -64,11 +64,7 @@ class EconomyFeature : Feature {
     }
 
     private fun registerVaultHooks(plugin: org.bukkit.plugin.Plugin, service: EconomyService) {
-        if (plugin.server.pluginManager.isPluginEnabled("Vault") || plugin.server.pluginManager.isPluginEnabled("VaultUnlocked")) {
-            runCatching {
-                Class.forName("net.milkbowl.vault.economy.Economy")
-                LegacyVaultRegisterHelper.register(plugin, service)
-            }
+        if (plugin.server.pluginManager.isPluginEnabled("VaultUnlocked")) {
             runCatching {
                 Class.forName("net.milkbowl.vault2.economy.Economy")
                 Vault2RegisterHelper.register(plugin, service)

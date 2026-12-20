@@ -579,7 +579,7 @@ class ProtectionListener(
         val cause = event.cause
         val flag = when (cause) {
             PlayerTeleportEvent.TeleportCause.ENDER_PEARL -> RegionFlags.ENDERPEARL
-            PlayerTeleportEvent.TeleportCause.CHORUS_FRUIT -> RegionFlags.CHORUS_FRUIT_TELEPORT
+            PlayerTeleportEvent.TeleportCause.CONSUMABLE_EFFECT -> RegionFlags.CHORUS_FRUIT_TELEPORT
             else -> return
         }
         if (!resolver.isActionAllowed(worldIndex, to.blockX, to.blockY, to.blockZ, flag, context)) {

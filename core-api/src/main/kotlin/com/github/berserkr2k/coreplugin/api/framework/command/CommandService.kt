@@ -1,8 +1,8 @@
 package com.github.berserkr2k.coreplugin.api.framework.command
 
-import org.incendo.cloud.paper.LegacyPaperCommandManager
-import org.bukkit.command.CommandSender
+import io.papermc.paper.command.brigadier.CommandSourceStack
+import org.incendo.cloud.CommandManager
 
 interface CommandService {
-    val manager: LegacyPaperCommandManager<CommandSender>
+    val manager: CommandManager<CommandSourceStack>
 }

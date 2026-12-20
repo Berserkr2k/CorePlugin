@@ -1,5 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.utilitycommands
 
+import io.papermc.paper.command.brigadier.CommandSourceStack
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import org.bukkit.attribute.Attribute
@@ -11,7 +12,7 @@ import org.incendo.cloud.bukkit.parser.PlayerParser.playerParser
 
 class HealCommand(
     private val plugin: Plugin,
-    private val manager: CommandManager<CommandSender>,
+    private val manager: CommandManager<CommandSourceStack>,
     private val messageService: MessageService
 ) {
 
@@ -21,7 +22,7 @@ class HealCommand(
                 .optional("target", playerParser())
                 .permission("core.utility.heal")
                 .handler { context ->
-                    val sender = context.sender()
+                    val sender = context.sender().sender
                     val targetOpt = context.optional<Player>("target")
 
                     if (targetOpt.isPresent) {
@@ -47,7 +48,7 @@ class HealCommand(
     private fun healPlayer(sender: CommandSender, target: Player, isOther: Boolean) {
         // Restaurar salud al máximo disponible
         val maxHealthAttr = target.getAttribute(Attribute.MAX_HEALTH)
-        val maxHealth = maxHealthAttr?.value ?: maxHealthAttr?.defaultValue ?: 20.0
+        val maxHealth = maxHealthAttr?.value ?: maxHealthAttr?.baseValue ?: 20.0
         target.health = maxHealth
 
         // Limpiar fuego

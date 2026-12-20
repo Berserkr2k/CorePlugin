@@ -402,7 +402,6 @@ class LeaderboardService(
                     
                     // Actualizar cabeza usando ItemBuilder
                     if (profile != null) {
-                        @Suppress("DEPRECATION")
                         val skull = itemBuilderFactory.createSkull()
                             .skullProfile(profile)
                             .build()

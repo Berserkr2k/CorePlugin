@@ -1,6 +1,7 @@
 dependencies {
     implementation(project(":core-api"))
     compileOnly(libs.paper)
+    compileOnly(libs.cloud.paper)
 
     testImplementation(libs.paper)
     testImplementation(platform(libs.junit.bom))
