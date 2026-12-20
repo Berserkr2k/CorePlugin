@@ -15,10 +15,10 @@ Invariantes estables del sistema. Las versiones exactas viven en `gradle/libs.ve
 ## Topología (6 módulos)
 
 - `core-api`: Contratos públicos puros, eventos sobre Bukkit `PlayerEvent` y DTOs. Sin implementaciones, sin shading y sin filtrar Cloud/Hikari.
-- `core-platform`: Adaptadores Paper `26.4.1` (schedulers Folia-safe, items, hooks PlaceholderAPI / VaultUnlocked).
+- `core-platform`: 4 adaptadores Paper `26.4.1` puros (schedulers Folia-safe, items, hooks PlaceholderAPI / VaultUnlocked). Sin features de gameplay.
 - `core-infra`: DI, Configurate, Hikari/repositorios, menús, mensajería, perfiles y reload coordinator.
 - `core-frameworks`: Sub-paquetes aislados por ArchUnit (`economy`, `hologram`, `regions`).
-- `core-features`: Sub-paquetes aislados por ArchUnit (`chat`, `combat`, `kits`, `leaderboard`, `scoreboard`, `shop`, `spawn`, `trails`, `utility`, `warps`).
+- `core-features`: Sub-paquetes aislados por ArchUnit (`anvil`, `chairs`, `chat`, `combat`, `kits`, `leaderboard`, `scoreboard`, `shop`, `spawn`, `tablist`, `trails`, `utilitycommands`, `warps`).
 - `plugin`: Composition root delgado (`< 100L`), `PluginBootstrap`, `paper-plugin.yml` y `ArchitectureTest`.
 
 ## Flujo de datos y dependencias

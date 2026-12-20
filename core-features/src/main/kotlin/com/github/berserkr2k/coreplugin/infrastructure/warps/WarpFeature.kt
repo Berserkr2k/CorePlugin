@@ -43,7 +43,7 @@ class WarpFeature : Feature {
 
         val service = warpService ?: context.getService(com.github.berserkr2k.coreplugin.api.framework.warp.WarpService::class.java) as WarpService
 
-        context.registerListener(service)
+        context.registerListener(service.teleportHandler)
         
         val commandService = context.getService(com.github.berserkr2k.coreplugin.api.framework.command.CommandService::class.java)
         val menuService = context.getService(com.github.berserkr2k.coreplugin.api.framework.menu.MenuService::class.java)

@@ -2,30 +2,17 @@ package com.github.berserkr2k.coreplugin.infrastructure.shop
 
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
 import com.github.berserkr2k.coreplugin.api.core.filesystem.FeatureFolderProvider
+import com.github.berserkr2k.coreplugin.api.core.lifecycle.Reloadable
 import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuConfig
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
-import com.github.berserkr2k.coreplugin.api.config.ItemConfig
-import com.github.berserkr2k.coreplugin.api.framework.menu.FillerConfig
-import com.github.berserkr2k.coreplugin.api.framework.menu.MenuItemConfig
+import org.bukkit.Bukkit
 import org.bukkit.plugin.Plugin
-import java.io.File
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Config-loading shell and reload coordinator for the Shop feature.
- *
- * Responsibilities (after decomposition):
- * - Load / hot-reload all shop config files (market, display, menus, categories)
- * - Implement the [Reloadable] two-phase prepare/commit protocol
- * - Start and own the periodic refresh / purge schedulers
- * - Close player menus on reload commit
- *
- * What it NO LONGER does (delegated to focused classes):
- * - Price logic  ➔  [ShopService]
- * - Volume caches ➔  [ShopMarketCache]
- * - Delivery pipeline ➔  [ShopDeliveryQueue]
  */
 class ShopManager(
     val plugin: Plugin,
@@ -36,11 +23,7 @@ class ShopManager(
     private val configService: ConfigService,
     private val menuService: MenuService,
     private val deliveryQueue: ShopDeliveryQueue
-) : com.github.berserkr2k.coreplugin.api.core.lifecycle.Reloadable {
-
-    // -------------------------------------------------------------------------
-    // Public live state (used by ShopGuis and ShopCommand)
-    // -------------------------------------------------------------------------
+) : Reloadable {
 
     lateinit var marketConfig: MarketConfig
         private set
@@ -63,112 +46,12 @@ class ShopManager(
     var marketReady = false
         private set
 
-    // -------------------------------------------------------------------------
-    // Staging fields for two-phase prepare/commit
-    // -------------------------------------------------------------------------
-
     private var tempMarketConfig: MarketConfig? = null
     private var tempDisplayConfig: MarketDisplayConfig? = null
     private var tempCategoriesMenu: MenuConfig? = null
     private var tempHistoryMenu: MenuConfig? = null
     private var tempQuantityMenu: QuantityMenuConfig? = null
     private val tempCategories = ConcurrentHashMap<String, ShopConfig>()
-
-    // -------------------------------------------------------------------------
-    // Default menu configurations (written to disk on first run)
-    // -------------------------------------------------------------------------
-
-    private val defaultCategoriesMenu = MenuConfig(
-        title = "<gold><bold>Mercado Dinámico</bold></gold>",
-        size = 27,
-        filler = FillerConfig(
-            enabled = true,
-            item = ItemConfig(
-                material = "GRAY_STAINED_GLASS_PANE",
-                displayName = " "
-            )
-        ),
-        items = mapOf(
-            "blocks" to MenuItemConfig(
-                slots = listOf(11),
-                item = ItemConfig(
-                    material = "BRICKS",
-                    displayName = "<yellow><bold>Bloques de Construcción</bold></yellow>",
-                    lore = listOf(
-                        "<gray>Explora y comercia con bloques</gray>",
-                        "<gray>estructurales y decorativos.</gray>",
-                        "",
-                        "<yellow>▶ Haz clic para abrir</yellow>"
-                    )
-                ),
-                action = "open_shop_blocks"
-            ),
-            "food" to MenuItemConfig(
-                slots = listOf(13),
-                item = ItemConfig(
-                    material = "COOKED_BEEF",
-                    displayName = "<gold><bold>Alimentos y Comida</bold></gold>",
-                    lore = listOf(
-                        "<gray>Compra raciones de comida o vende</gray>",
-                        "<gray>los excedentes de tus granjas.</gray>",
-                        "",
-                        "<yellow>▶ Haz clic para abrir</yellow>"
-                    )
-                ),
-                action = "open_shop_food"
-            ),
-            "minerals" to MenuItemConfig(
-                slots = listOf(15),
-                item = ItemConfig(
-                    material = "DIAMOND",
-                    displayName = "<aqua><bold>Minerales y Materiales</bold></aqua>",
-                    lore = listOf(
-                        "<gray>El corazón de la economía.</gray>",
-                        "<gray>Fluctuaciones constantes de precios.</gray>",
-                        "",
-                        "<yellow>▶ Haz clic para abrir</yellow>"
-                    )
-                ),
-                action = "open_shop_minerals"
-            ),
-            "history" to MenuItemConfig(
-                slots = listOf(22),
-                item = ItemConfig(
-                    material = "BOOK",
-                    displayName = "<gray><bold>📜 Historial de Transacciones</bold></gray>",
-                    lore = listOf(
-                        "<gray>Ver tus compras y ventas</gray>",
-                        "<gray>realizadas en los últimos 7 días.</gray>",
-                        "",
-                        "<yellow>▶ Haz clic para abrir historial</yellow>"
-                    )
-                ),
-                action = "open_shop_history"
-            )
-        )
-    )
-
-    private val defaultHistoryMenu = MenuConfig(
-        title = "<dark_gray><bold>Historial (7 días)</bold></dark_gray>",
-        size = 54,
-        paginated = true,
-        dynamicSlots = (9..44).toList(),
-        previousPageSlot = 45,
-        nextPageSlot = 53,
-        previousPageItem = ItemConfig(material = "ARROW", displayName = "<yellow>◀ Página Anterior</yellow>"),
-        nextPageItem = ItemConfig(material = "ARROW", displayName = "<yellow>Siguiente Página ▶</yellow>"),
-        filler = FillerConfig(
-            enabled = true,
-            item = ItemConfig(
-                material = "GRAY_STAINED_GLASS_PANE",
-                displayName = " "
-            )
-        )
-    )
-
-    // -------------------------------------------------------------------------
-    // Startup
-    // -------------------------------------------------------------------------
 
     val initFuture = CompletableFuture<Void>()
 
@@ -180,7 +63,7 @@ class ShopManager(
         }.thenCompose {
             deliveryQueue.recoverCorruptedPendingDeliveries()
         }.thenRun {
-            org.bukkit.Bukkit.getOnlinePlayers().forEach { player ->
+            Bukkit.getOnlinePlayers().forEach { player ->
                 cache.activePlayers.add(player.uniqueId)
                 priceEngine.loadPlayerDailyVolumes(player.uniqueId)
                 deliveryQueue.claimPendingDeliveries(player)
@@ -194,21 +77,15 @@ class ShopManager(
         }
     }
 
-    // =========================================================================
-    // Reloadable – two-phase prepare / commit
-    // =========================================================================
-
-    override suspend fun prepare(): Result<Unit> {
-        return kotlin.runCatching {
-            val (tMarket, tDisplay, tCatMenu, tHistMenu, tQtyMenu, tCategories) = loadFromDisk()
-            tempMarketConfig = tMarket
-            tempDisplayConfig = tDisplay
-            tempCategoriesMenu = tCatMenu
-            tempHistoryMenu = tHistMenu
-            tempQuantityMenu = tQtyMenu
-            tempCategories.clear()
-            tempCategories.putAll(tCategories)
-        }
+    override suspend fun prepare(): Result<Unit> = runCatching {
+        val snapshot = loadFromDisk()
+        tempMarketConfig = snapshot.marketConfig
+        tempDisplayConfig = snapshot.displayConfig
+        tempCategoriesMenu = snapshot.categoriesMenu
+        tempHistoryMenu = snapshot.historyMenu
+        tempQuantityMenu = snapshot.quantityMenu
+        tempCategories.clear()
+        tempCategories.putAll(snapshot.categories)
     }
 
     override suspend fun commit() {
@@ -234,8 +111,7 @@ class ShopManager(
         tempHistoryMenu = null
         tempQuantityMenu = null
 
-        // Close shop menus for online players so they see the fresh config
-        org.bukkit.Bukkit.getOnlinePlayers().forEach { player ->
+        Bukkit.getOnlinePlayers().forEach { player ->
             if (menuService.getSession(player) != null) {
                 player.closeInventory()
             }
@@ -244,23 +120,18 @@ class ShopManager(
         priceEngine.refreshMarketCache(marketConfig)
     }
 
-    // =========================================================================
-    // Config loading helpers
-    // =========================================================================
-
-    /** Async config load used during init. Sets live fields directly (called once at startup). */
     private fun loadConfigurationsAsync(): CompletableFuture<Void> {
         val future = CompletableFuture<Void>()
         taskScheduler.runAsync {
             try {
-                val (tMarket, tDisplay, tCatMenu, tHistMenu, tQtyMenu, tCategories) = loadFromDisk()
-                marketConfig = tMarket
-                displayConfig = tDisplay
-                categoriesMenu = tCatMenu
-                historyMenu = tHistMenu
-                quantityMenu = tQtyMenu
+                val snapshot = loadFromDisk()
+                marketConfig = snapshot.marketConfig
+                displayConfig = snapshot.displayConfig
+                categoriesMenu = snapshot.categoriesMenu
+                historyMenu = snapshot.historyMenu
+                quantityMenu = snapshot.quantityMenu
                 categories.clear()
-                categories.putAll(tCategories)
+                categories.putAll(snapshot.categories)
                 future.complete(null)
             } catch (ex: Exception) {
                 future.completeExceptionally(ex)
@@ -269,18 +140,15 @@ class ShopManager(
         return future
     }
 
-    /** Pure synchronous disk load. Returns a data tuple for both startup and prepare(). */
     private fun loadFromDisk(): ConfigSnapshot {
         val marketCfg = configService.loadModuleConfig("shop", "settings.conf", MarketConfig::class.java, MarketConfig())
         val displayCfg = configService.loadModuleConfig("shop", "display.conf", MarketDisplayConfig::class.java, MarketDisplayConfig())
-
-        val catMenuCfg = configService.loadModuleConfig("shop", "menus/categories.conf", MenuConfig::class.java, defaultCategoriesMenu)
-        val histMenuCfg = configService.loadModuleConfig("shop", "menus/history.conf", MenuConfig::class.java, defaultHistoryMenu)
+        val catMenuCfg = configService.loadModuleConfig("shop", "menus/categories.conf", MenuConfig::class.java, ShopDefaults.categoriesMenu)
+        val histMenuCfg = configService.loadModuleConfig("shop", "menus/history.conf", MenuConfig::class.java, ShopDefaults.historyMenu)
         val qtyMenuCfg = configService.loadModuleConfig("shop", "menus/quantity.conf", QuantityMenuConfig::class.java, QuantityMenuConfig())
 
-        // ---- Shop categories ----
         val categoriesDir = folderProvider.getFeatureDataFolder("shop").toFile()
-        seedDefaultCategoryFiles(categoriesDir)
+        ShopDefaults.seedDefaultCategoryFiles(categoriesDir, configService)
 
         val categoryMap = ConcurrentHashMap<String, ShopConfig>()
         val files = categoriesDir.listFiles { _, name -> name.endsWith(".conf") } ?: emptyArray()
@@ -296,68 +164,15 @@ class ShopManager(
         return ConfigSnapshot(marketCfg, displayCfg, catMenuCfg, histMenuCfg, qtyMenuCfg, categoryMap)
     }
 
-    private fun seedDefaultCategoryFiles(categoriesDir: File) {
-        fun seedIfAbsent(name: String, shopConfig: ShopConfig) {
-            val file = File(categoriesDir, name)
-            if (!file.exists()) configService.saveConfig(file, ShopConfig::class.java, shopConfig)
-        }
-
-        seedIfAbsent("blocks.conf", ShopConfig(
-            shopId = "blocks",
-            displayName = "<yellow>Tienda de Bloques</yellow>",
-            guiSize = 45,
-            items = listOf(
-                ShopItemConfig("STONE", "2.0", guiSlot = 10),
-                ShopItemConfig("COBBLESTONE", "1.0", guiSlot = 11),
-                ShopItemConfig("OAK_LOG", "5.0", guiSlot = 12),
-                ShopItemConfig("OAK_PLANKS", "1.5", guiSlot = 13),
-                ShopItemConfig("GLASS", "3.0", guiSlot = 14)
-            )
-        ))
-        seedIfAbsent("food.conf", ShopConfig(
-            shopId = "food",
-            displayName = "<gold>Tienda de Comida</gold>",
-            guiSize = 45,
-            items = listOf(
-                ShopItemConfig("BREAD", "4.0", guiSlot = 11),
-                ShopItemConfig("COOKED_BEEF", "8.0", guiSlot = 13),
-                ShopItemConfig("GOLDEN_APPLE", "50.0", guiSlot = 15)
-            )
-        ))
-        seedIfAbsent("minerals.conf", ShopConfig(
-            shopId = "minerals",
-            displayName = "<aqua>Tienda de Minerales</aqua>",
-            guiSize = 45,
-            items = listOf(
-                ShopItemConfig("COAL", "5.0", guiSlot = 10),
-                ShopItemConfig("IRON_INGOT", "15.0", guiSlot = 11),
-                ShopItemConfig("GOLD_INGOT", "35.0", guiSlot = 12),
-                ShopItemConfig("DIAMOND", "120.0", guiSlot = 14),
-                ShopItemConfig("EMERALD", "150.0", guiSlot = 15),
-                ShopItemConfig("NETHERITE_INGOT", "800.0", guiSlot = 16)
-            )
-        ))
-    }
-
-    // =========================================================================
-    // Periodic schedulers
-    // =========================================================================
-
     private fun startSchedulers() {
-        // Refresh market volumes every 1 hour (72 000 ticks)
         taskScheduler.runAsyncTimer({
             priceEngine.refreshMarketCache(marketConfig)
         }, 72000L, 72000L)
 
-        // Purge old transactions every 24 hours (1 728 000 ticks)
         taskScheduler.runAsyncTimer({
             priceEngine.purgeOldMarketTransactions()
         }, 1728000L, 1728000L)
     }
-
-    // =========================================================================
-    // Internal data class for config snapshot
-    // =========================================================================
 
     private data class ConfigSnapshot(
         val marketConfig: MarketConfig,
