@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.shadow)
-    alias(libs.plugins.paperweight)
 }
 
 base {
@@ -8,7 +7,6 @@ base {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.2.build.+")
     implementation(project(":core-api"))
     implementation(project(":core-platform-api"))
     implementation(project(":core-platform-paper"))
@@ -28,17 +26,16 @@ dependencies {
     implementation(project(":core-feature-combat"))
 
     implementation(libs.cloud.paper)
-    compileOnly("me.clip:placeholderapi:2.12.2")
-    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.16")
+    compileOnly(libs.placeholderapi)
+    compileOnly(libs.vault.unlocked)
 
-    // ArchUnit for testing modular boundaries
     testImplementation(libs.paper)
     testImplementation(libs.configurate.hocon)
-    testImplementation("com.tngtech.archunit:archunit-junit5:1.3.0")
-    testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")
-    testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
-    testRuntimeOnly("org.apache.logging.log4j:log4j-core:2.24.1")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.archunit.junit5)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly(libs.log4j.core)
 }
 
 tasks {

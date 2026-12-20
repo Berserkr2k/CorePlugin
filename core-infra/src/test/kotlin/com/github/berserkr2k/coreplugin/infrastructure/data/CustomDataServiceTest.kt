@@ -1,6 +1,7 @@
 package com.github.berserkr2k.coreplugin.infrastructure.data
 
 import com.github.berserkr2k.coreplugin.api.framework.data.DataKey
+import net.kyori.adventure.key.Key
 import org.bukkit.NamespacedKey
 import org.bukkit.persistence.PersistentDataAdapterContext
 import org.bukkit.persistence.PersistentDataContainer
@@ -35,6 +36,8 @@ class CustomDataServiceTest {
         }
 
         override fun getSize(): Int = storage.size
+
+        override fun getPrimitiveStorageType(key: Key): PersistentDataType<*, *>? = null
 
         @Suppress("UNCHECKED_CAST")
         override fun <T : Any, Z : Any> get(key: NamespacedKey, type: PersistentDataType<T, Z>): Z? {

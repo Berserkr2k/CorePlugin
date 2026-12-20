@@ -2,7 +2,7 @@
 
 > Autogenerado por `scripts/gen_codebase_map.py`. No editar a mano.
 
-Totales: 17 módulos | 279 archivos | 25785 líneas | 17 archivos >300L
+Totales: 17 módulos | 279 archivos | 25788 líneas | 17 archivos >300L
 God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `MenuServiceImpl.kt` (629L), `LeaderboardService.kt` (623L), `ArmorStandEditorGui.kt` (511L), `WalletCommand.kt` (468L), `ProjectileTrailListener.kt` (429L), `HologramService.kt` (426L), `RegionCommand.kt` (387L), `ShopManager.kt` (385L), `EconomyService.kt` (383L), `ArmorStandEditorListener.kt` (376L), `EconomyRepository.kt` (368L), `FeatureManager.kt` (357L), `WarpService.kt` (333L), `ScoreboardService.kt` (302L), `CorePlugin.kt` (302L)
 
 ## core-api (86 files, 2526L)
@@ -263,7 +263,7 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/regions/spatial/SpatialRegionIndex.kt (39L): SpatialRegionIndex
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/regions/state/PlayerRegionStateContainer.kt (14L): PlayerRegionStateContainer, PlayerRegionState
 
-## core-infra (34 files, 3409L)
+## core-infra (34 files, 3412L)
 - src/main/kotlin/com/github/berserkr2k/coreplugin/common/LegacyPlaceholderBridge.kt (40L): LegacyPlaceholderBridge
 - src/main/kotlin/com/github/berserkr2k/coreplugin/common/SoundResolver.kt (3L): SoundResolver
 - src/main/kotlin/com/github/berserkr2k/coreplugin/common/gui/MenuServiceImpl.kt (629L) [! >300L]: ButtonImpl, ButtonBuilderImpl, MenuSessionImpl, MenuImpl, MenuBuilderImpl, MenuServiceImpl, toItemStack, CustomMenu, MenuManager
@@ -296,7 +296,7 @@ God Objects (>300L): `ShopGuis.kt` (1050L), `ProtectionListener.kt` (665L), `Men
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/rank/RankConfig.kt (21L): RankConfig
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/rank/RankResolverImpl.kt (76L): RankResolverImpl
 - src/main/kotlin/com/github/berserkr2k/coreplugin/infrastructure/validation/ValidationEngine.kt (69L): ValidationEngine
-- src/test/kotlin/com/github/berserkr2k/coreplugin/infrastructure/data/CustomDataServiceTest.kt (97L): CustomDataServiceTest
+- src/test/kotlin/com/github/berserkr2k/coreplugin/infrastructure/data/CustomDataServiceTest.kt (100L): CustomDataServiceTest
 - src/test/kotlin/com/github/berserkr2k/coreplugin/infrastructure/item/ItemServiceTest.kt (67L): ItemServiceTest
 
 ## core-platform-paper (11 files, 1091L)

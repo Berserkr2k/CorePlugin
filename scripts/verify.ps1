@@ -45,7 +45,7 @@ try {
         exit 0
     }
 
-    $pattern = '^(e:\s|FAILURE:|>\s|.*FAILED$|.*Execution failed|.*Exception|.*Error:|.*\[error\])'
+    $pattern = '^(e:\s|FAILURE:|>\s(?!Task\s)|.*FAILED$|.*Execution failed|.*Exception|.*Error:|.*\[error\]|Caused by:)'
     $filtered = $gradleOutput | ForEach-Object { $_.ToString() } | Where-Object { $_ -match $pattern } | Select-Object -First 40
 
     if ($filtered -and $filtered.Count -gt 0) {

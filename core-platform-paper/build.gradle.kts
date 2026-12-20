@@ -5,5 +5,5 @@ dependencies {
     compileOnly(libs.paper)
     compileOnly(libs.configurate.hocon)
     compileOnly(libs.placeholderapi)
-    compileOnly("net.milkbowl.vault:VaultUnlockedAPI:2.16")
+    compileOnly(libs.vault.unlocked)
 }

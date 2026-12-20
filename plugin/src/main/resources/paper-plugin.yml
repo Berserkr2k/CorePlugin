@@ -2,9 +2,9 @@ name: CorePlugin
 version: "2.0"
 main: com.github.berserkr2k.coreplugin.CorePlugin
 bootstrapper: com.github.berserkr2k.coreplugin.PluginBootstrap
-api-version: "26.2"
+api-version: "26.4.1"
 authors: [Berserkr2k]
-description: Core modular platform in Kotlin for Paper 26.2+
+description: Core modular platform in Kotlin for Paper 26.4.1+
 
 dependencies:
   server:

@@ -1,15 +1,20 @@
 [versions]
-kotlin = "2.2.20"
-paper = "26.2.build.+"
-adventure = "4.17.0"
-coroutines = "1.9.0"
-shadow = "9.3.2"
+kotlin = "2.3.21"
+paper = "26.4.1.build.79-alpha"
+coroutines = "1.10.2"
+shadow = "9.6.1"
+paperweight = "2.0.0-beta.24"
 hikari = "7.0.2"
 sqlite = "3.51.2.0"
 postgresql = "42.7.3"
-placeholderapi = "2.11.6"
+placeholderapi = "2.12.2"
+vault-unlocked = "2.16"
 configurate = "4.2.0"
-cloud = "2.0.0-beta.15"
+cloud = "2.0.1"
+junit = "5.14.5"
+mockito = "5.25.0"
+archunit = "1.5.1"
+log4j = "2.24.1"
 
 [libraries]
 paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
@@ -17,19 +22,24 @@ paper = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
-adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" }
-adventure-bukkit = { module = "net.kyori:adventure-platform-bukkit", version = "4.3.4" }
-adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
-
 hikaricp = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite" }
 postgresql-jdbc = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
 
 placeholderapi = { module = "me.clip:placeholderapi", version.ref = "placeholderapi" }
+vault-unlocked = { module = "net.milkbowl.vault:VaultUnlockedAPI", version.ref = "vault-unlocked" }
 configurate-hocon = { module = "org.spongepowered:configurate-hocon", version.ref = "configurate" }
 cloud-paper = { module = "org.incendo:cloud-paper", version.ref = "cloud" }
+
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-core = { module = "org.mockito:mockito-core", version.ref = "mockito" }
+mockito-subclass = { module = "org.mockito:mockito-subclass", version.ref = "mockito" }
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-paperweight = { id = "io.papermc.paperweight.userdev", version = "2.0.0-beta.21" }
+paperweight = { id = "io.papermc.paperweight.userdev", version.ref = "paperweight" }
