@@ -1,0 +1,22 @@
+name: CorePlugin
+version: "2.0"
+main: com.github.berserkr2k.coreplugin.CorePlugin
+bootstrapper: com.github.berserkr2k.coreplugin.PluginBootstrap
+api-version: "26.2"
+authors: [Berserkr2k]
+description: Core modular platform in Kotlin for Paper 26.2+
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Vault:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    VaultUnlocked:
+      load: BEFORE
+      required: false
+      join-classpath: true

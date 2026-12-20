@@ -1,0 +1,27 @@
+# Gradle & Build outputs
+.gradle/
+build/
+out/
+bin/
+.kotlin/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# Local server / runtime artifacts
+run/
+plugin/logs/
+*.log
+*.log.gz
+
+# Python helper cache
+__pycache__/
+*.py[cod]
+
+# OS
+.DS_Store
+Thumbs.db

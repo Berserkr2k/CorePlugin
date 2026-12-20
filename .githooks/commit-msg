@@ -1,0 +1,10 @@
+#!/bin/sh
+msg=$(head -n 1 "$1")
+case "$msg" in
+  "Merge "*|"Revert "*) exit 0 ;;
+esac
+if ! printf '%s\n' "$msg" | grep -Eq '^(feat|fix|refactor|chore|docs|test|build|ci|perf|style)(\([a-z0-9._-]+\))?!?: .{3,}'; then
+  echo "ERROR: Commit message must follow Conventional Commits: <type>(<scope>): <summary>"
+  echo "Valid types: feat|fix|refactor|chore|docs|test|build|ci|perf|style"
+  exit 1
+fi
