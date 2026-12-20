@@ -14,7 +14,10 @@ import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 import com.github.berserkr2k.coreplugin.api.framework.regions.RegionService
 import com.github.berserkr2k.coreplugin.infrastructure.regions.command.RegionCommand
-import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.ProtectionListener
+import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.BlockProtectionListener
+import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.EntityProtectionListener
+import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.PlayerInteractionProtectionListener
+import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.ProtectionGuardHelper
 import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.RegionTrackingListener
 import com.github.berserkr2k.coreplugin.infrastructure.regions.listener.SelectionListener
 import com.github.berserkr2k.coreplugin.infrastructure.regions.service.RegionManager
@@ -54,8 +57,11 @@ class RegionFeature : Feature {
 
         reloadCoordinator.register("regions", manager)
 
+        val guard = ProtectionGuardHelper(manager, context.messageService)
         context.registerListener(SelectionListener(manager, context.messageService))
-        context.registerListener(ProtectionListener(manager, context.messageService))
+        context.registerListener(BlockProtectionListener(guard))
+        context.registerListener(EntityProtectionListener(guard))
+        context.registerListener(PlayerInteractionProtectionListener(guard))
         context.registerListener(RegionTrackingListener(manager, stateService, eventBus))
 
         RegionCommand(
