@@ -4,7 +4,6 @@ import com.github.berserkr2k.coreplugin.common.ColorUtility
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuConfig
 import com.github.berserkr2k.coreplugin.api.framework.menu.FillerConfig
 import com.github.berserkr2k.coreplugin.api.config.ItemConfig
-import com.github.berserkr2k.coreplugin.api.core.config.FeatureConfig
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import com.github.berserkr2k.coreplugin.api.core.filesystem.FeatureFolderProvider
@@ -65,8 +64,7 @@ class WarpService(
     }
 
     private fun loadMenuConfig() {
-        val menuConfigFile = folderProvider.getFeatureConfigFolder("warps").resolve("menus/selector.conf").toFile()
-        this.menuConfig = configService.loadConfig(menuConfigFile, WarpsSelectorMenuConfig::class.java, WarpsSelectorMenuConfig())
+        this.menuConfig = configService.loadModuleConfig("warps", "menus/selector.conf", WarpsSelectorMenuConfig::class.java, WarpsSelectorMenuConfig())
     }
 
     fun loadAllWarps() {
@@ -92,8 +90,7 @@ class WarpService(
                 tempWarps[name] = loadedWarp
             }
 
-            val menuConfigFile = folderProvider.getFeatureConfigFolder("warps").resolve("menus/selector.conf").toFile()
-            tempMenuConfig = configService.loadConfig(menuConfigFile, WarpsSelectorMenuConfig::class.java, WarpsSelectorMenuConfig())
+            tempMenuConfig = configService.loadModuleConfig("warps", "menus/selector.conf", WarpsSelectorMenuConfig::class.java, WarpsSelectorMenuConfig())
         }
     }
 

@@ -1,6 +1,8 @@
 package com.github.berserkr2k.coreplugin.bootstrap
 
 import com.github.berserkr2k.coreplugin.CorePlugin
+import com.github.berserkr2k.coreplugin.api.CorePluginAPI
+import com.github.berserkr2k.coreplugin.api.core.config.ConfigRegistry
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
 import com.github.berserkr2k.coreplugin.api.core.database.DatabaseService
 import com.github.berserkr2k.coreplugin.api.core.event.CoreEventBus
@@ -25,13 +27,14 @@ import com.github.berserkr2k.coreplugin.api.framework.item.ItemBuilderFactory
 import com.github.berserkr2k.coreplugin.api.framework.item.ItemService
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuService
 import com.github.berserkr2k.coreplugin.api.platform.PluginHandle
-import com.github.berserkr2k.coreplugin.infrastructure.gui.MenuManager
 import com.github.berserkr2k.coreplugin.infrastructure.commands.CommandServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.config.ConfigServiceImpl
+import com.github.berserkr2k.coreplugin.infrastructure.config.CoreGlobalConfig
 import com.github.berserkr2k.coreplugin.infrastructure.data.CustomDataServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.database.DatabaseServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.di.SimpleServiceRegistry
 import com.github.berserkr2k.coreplugin.infrastructure.filesystem.RuntimeFolderBootstrapper
+import com.github.berserkr2k.coreplugin.infrastructure.gui.MenuManager
 import com.github.berserkr2k.coreplugin.infrastructure.gui.MenuServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.item.ItemServiceImpl
 import com.github.berserkr2k.coreplugin.infrastructure.lifecycle.ReloadCoordinator as ReloadCoordinatorImpl
@@ -69,6 +72,7 @@ data class CoreServices(
     val placeholderService: PlaceholderService,
     val commandManager: PaperCommandManager<CommandSourceStack>,
     val configService: ConfigServiceImpl,
+    val globalConfig: CoreGlobalConfig,
     val itemBuilderFactory: ItemBuilderFactoryImpl,
     val menuService: MenuServiceImpl,
     val rankResolver: RankResolverImpl,
@@ -92,7 +96,7 @@ object CoreServicesBootstrap {
         registry.register(CustomDataService::class.java, customDataService)
         registry.register(ItemService::class.java, itemService)
         registry.register(ServiceRegistry::class.java, registry)
-        com.github.berserkr2k.coreplugin.api.CorePluginAPI.registerRegistry(registry)
+        CorePluginAPI.registerRegistry(registry)
         plugin.server.servicesManager.register(ServiceRegistry::class.java, registry, plugin, ServicePriority.Normal)
 
         registry.register(TaskScheduler::class.java, taskScheduler)
@@ -105,10 +109,22 @@ object CoreServicesBootstrap {
         registry.register(CorePlugin::class.java, plugin)
         registry.register(PluginHandle::class.java, pluginHandle)
 
-        val bootstrapper = RuntimeFolderBootstrapper(dataFolderPath, plugin.logger)
+        val bootstrapper = RuntimeFolderBootstrapper(dataFolderPath)
         registry.register(FeatureFolderProvider::class.java, bootstrapper)
 
-        val messageRegistry = FeatureMessageRegistry(bootstrapper)
+        val validationEngine = ValidationEngine()
+        val configService = ConfigServiceImpl(dataFolderPath, plugin, validationEngine)
+        val globalConfig = configService.loadConfig(
+            dataFolderPath.resolve("config.conf").toFile(),
+            CoreGlobalConfig::class.java,
+            CoreGlobalConfig()
+        )
+        registry.register(ConfigService::class.java, configService)
+        registry.register(ConfigRegistry::class.java, configService.registry)
+        registry.register(ValidationEngine::class.java, validationEngine)
+        registry.register(ValidationRegistry::class.java, validationEngine)
+
+        val messageRegistry = FeatureMessageRegistry(bootstrapper, globalConfig.language)
         registry.register(MessageService::class.java, messageRegistry)
 
         val reloadCoordinator = ReloadCoordinatorImpl(registry, plugin.logger)
@@ -125,24 +141,19 @@ object CoreServicesBootstrap {
             .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
             .buildOnEnable(plugin)
 
-        val validationEngine = ValidationEngine()
-        val configService = ConfigServiceImpl(plugin.dataFolder.toPath(), plugin, taskScheduler, validationEngine)
         val itemBuilderFactory = ItemBuilderFactoryImpl()
         val menuService = MenuServiceImpl(plugin, itemBuilderFactory, messageRegistry)
         val commandService = CommandServiceImpl(commandManager)
         val notificationService = NotificationServiceImpl(plugin, taskScheduler)
-        val rankResolver = RankResolverImpl(bootstrapper, configService)
+        val rankResolver = RankResolverImpl(configService)
 
-        registry.register(ConfigService::class.java, configService)
         registry.register(NotificationService::class.java, notificationService)
         registry.register(RankResolver::class.java, rankResolver)
         registry.register(MenuService::class.java, menuService)
         registry.register(CommandService::class.java, commandService)
         registry.register(ItemBuilderFactory::class.java, itemBuilderFactory)
-        registry.register(ValidationEngine::class.java, validationEngine)
-        registry.register(ValidationRegistry::class.java, validationEngine)
 
-        val databaseService = DatabaseServiceImpl(plugin.dataFolder, taskScheduler, plugin.logger, configService)
+        val databaseService = DatabaseServiceImpl(bootstrapper, taskScheduler, plugin.logger, globalConfig.database)
         val profileRepo = ProfileRepository(databaseService, plugin.logger)
         val profileRegistry = ProfileRegistry(profileRepo)
 
@@ -153,7 +164,7 @@ object CoreServicesBootstrap {
         return CoreServices(
             registry, pluginHandle, taskScheduler, regionTaskScheduler, eventBus, stateService,
             bootstrapper, messageRegistry, reloadCoordinator, placeholderService, commandManager,
-            configService, itemBuilderFactory, menuService, rankResolver, databaseService, profileRegistry
+            configService, globalConfig, itemBuilderFactory, menuService, rankResolver, databaseService, profileRegistry
         )
     }
 }

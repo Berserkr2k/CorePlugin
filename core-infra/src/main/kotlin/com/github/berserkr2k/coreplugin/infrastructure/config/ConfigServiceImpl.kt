@@ -1,41 +1,60 @@
 package com.github.berserkr2k.coreplugin.infrastructure.config
 
+import com.github.berserkr2k.coreplugin.api.core.config.ConfigDescriptor
+import com.github.berserkr2k.coreplugin.api.core.config.ConfigRegistry
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
-import com.github.berserkr2k.coreplugin.api.core.config.FeatureConfig
-import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
+import com.github.berserkr2k.coreplugin.api.core.validation.ValidationRegistry
+import com.github.berserkr2k.coreplugin.infrastructure.validation.ValidationEngine
 import org.bukkit.plugin.Plugin
 import java.io.File
-import java.io.InputStream
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executor
 
 class ConfigServiceImpl(
     private val basePath: Path,
     private val plugin: Plugin,
-    private val taskScheduler: TaskScheduler,
-    private val validationRegistry: com.github.berserkr2k.coreplugin.api.core.validation.ValidationRegistry? = null
+    private val validationRegistry: ValidationRegistry? = null
 ) : ConfigService {
-    private val configs = ConcurrentHashMap<String, FeatureConfig>()
-    private val executor = Executor { command -> taskScheduler.runAsync(command) }
 
-    override fun getConfig(featureId: String): FeatureConfig {
-        val path = basePath.resolve("features").resolve(featureId).resolve("config").resolve("config.conf")
-        return configs.computeIfAbsent("${featureId.lowercase()}:config.conf") { HoconFeatureConfig(path, executor) }
+    override val registry: ConfigRegistry = ConfigRegistryImpl()
+
+    override fun <T : Any> loadModuleConfig(
+        moduleId: String,
+        relativePath: String,
+        configClass: Class<T>,
+        defaultInstance: T
+    ): T {
+        val normalizedModule = moduleId.lowercase()
+        val file = basePath.resolve("modules").resolve(normalizedModule).resolve(relativePath).toFile()
+        val loaded = loadConfigInternal(file, configClass, defaultInstance)
+        registerDescriptor(file, normalizedModule, configClass)
+        return loaded
     }
 
-    override fun getCustomConfig(featureId: String, fileName: String): FeatureConfig {
-        val path = basePath.resolve("features").resolve(featureId).resolve("config").resolve(fileName)
-        return configs.computeIfAbsent("${featureId.lowercase()}:$fileName") { HoconFeatureConfig(path, executor) }
+    override fun <T : Any> saveModuleConfig(
+        moduleId: String,
+        relativePath: String,
+        configClass: Class<T>,
+        instance: T
+    ) {
+        val normalizedModule = moduleId.lowercase()
+        val file = basePath.resolve("modules").resolve(normalizedModule).resolve(relativePath).toFile()
+        saveConfigInternal(file, configClass, instance)
+        registerDescriptor(file, normalizedModule, configClass)
     }
 
     override fun <T : Any> loadConfig(file: File, configClass: Class<T>, defaultInstance: T): T {
-        val parent = file.parentFile
-        if (parent != null && !parent.exists()) {
-            parent.mkdirs()
-        }
+        val loaded = loadConfigInternal(file, configClass, defaultInstance)
+        registerDescriptor(file, inferModuleId(file), configClass)
+        return loaded
+    }
+
+    override fun <T : Any> saveConfig(file: File, configClass: Class<T>, instance: T) {
+        saveConfigInternal(file, configClass, instance)
+        registerDescriptor(file, inferModuleId(file), configClass)
+    }
+
+    private fun <T : Any> loadConfigInternal(file: File, configClass: Class<T>, defaultInstance: T): T {
+        file.parentFile?.mkdirs()
         val loader = HoconLoaderFactory.create(file)
         val root = loader.load()
         val mapper = HoconLoaderFactory.mapperFactory.get(configClass)
@@ -47,47 +66,13 @@ class ConfigServiceImpl(
             mapper.load(root) ?: defaultInstance
         }
 
-        // 1. Check schemaVersion compatibility if property exists
-        val schemaVersionField = try {
-            configClass.getDeclaredField("schemaVersion").apply { isAccessible = true }
-        } catch (e: Exception) {
-            null
-        }
-        if (schemaVersionField != null) {
-            val expectedVersion = schemaVersionField.get(defaultInstance) as? Int ?: 1
-            val loadedVersion = schemaVersionField.get(instance) as? Int ?: 0
-            if (loadedVersion != expectedVersion) {
-                throw IllegalStateException("Configuration file '${file.name}' schema version '$loadedVersion' does not match expected version '$expectedVersion'!")
-            }
-        }
-
-        // 2. Perform ValidationEngine validation
-        val validationEngine = validationRegistry as? com.github.berserkr2k.coreplugin.infrastructure.validation.ValidationEngine
-        if (validationEngine != null) {
-            val errors = validationEngine.validate(instance)
-            if (errors.isNotEmpty()) {
-                val warnings = errors.filter { it.startsWith("[WARNING]") || it.startsWith("[WARN]") }
-                val fatals = errors.filterNot { it.startsWith("[WARNING]") || it.startsWith("[WARN]") }
-                
-                warnings.forEach { warn ->
-                    plugin.logger.warning("Configuration warning in ${file.name}: $warn")
-                    validationEngine.recordWarning(file.name, warn)
-                }
-                
-                if (fatals.isNotEmpty()) {
-                    throw IllegalStateException("Configuration validation failed for ${file.name}:\n" + fatals.joinToString("\n"))
-                }
-            }
-        }
-
+        validateSchemaVersion(file, configClass, defaultInstance, instance)
+        validateWithEngine(file, instance)
         return instance
     }
 
-    override fun <T : Any> saveConfig(file: File, configClass: Class<T>, instance: T) {
-        val parent = file.parentFile
-        if (parent != null && !parent.exists()) {
-            parent.mkdirs()
-        }
+    private fun <T : Any> saveConfigInternal(file: File, configClass: Class<T>, instance: T) {
+        file.parentFile?.mkdirs()
         if (!file.exists()) {
             file.createNewFile()
         }
@@ -98,7 +83,57 @@ class ConfigServiceImpl(
         loader.save(root)
     }
 
-    fun getLoadedConfigs(): Set<String> {
-        return configs.keys
+    private fun <T : Any> validateSchemaVersion(
+        file: File,
+        configClass: Class<T>,
+        defaultInstance: T,
+        instance: T
+    ) {
+        val field = runCatching { configClass.getDeclaredField("schemaVersion").apply { isAccessible = true } }.getOrNull()
+            ?: return
+        val expected = field.get(defaultInstance) as? Int ?: 1
+        val loaded = field.get(instance) as? Int ?: 0
+        if (loaded != expected) {
+            throw IllegalStateException(
+                "Configuration file '${file.name}' schema version '$loaded' does not match expected version '$expected'!"
+            )
+        }
+    }
+
+    private fun validateWithEngine(file: File, instance: Any) {
+        val engine = validationRegistry as? ValidationEngine ?: return
+        val errors = engine.validate(instance)
+        if (errors.isEmpty()) return
+
+        val warnings = errors.filter { it.startsWith("[WARNING]") || it.startsWith("[WARN]") }
+        val fatals = errors.filterNot { it.startsWith("[WARNING]") || it.startsWith("[WARN]") }
+
+        warnings.forEach { warn ->
+            plugin.logger.warning("Configuration warning in ${file.name}: $warn")
+            engine.recordWarning(file.name, warn)
+        }
+        if (fatals.isNotEmpty()) {
+            throw IllegalStateException("Configuration validation failed for ${file.name}:\n" + fatals.joinToString("\n"))
+        }
+    }
+
+    private fun registerDescriptor(file: File, moduleId: String, configClass: Class<*>) {
+        val relPath = relativeToBase(file)
+        registry.register(ConfigDescriptor(id = relPath, moduleId = moduleId, relativePath = relPath, configClass = configClass))
+    }
+
+    private fun relativeToBase(file: File): String {
+        val base = basePath.toAbsolutePath().normalize()
+        val target = file.toPath().toAbsolutePath().normalize()
+        return if (target.startsWith(base)) {
+            base.relativize(target).toString().replace('\\', '/')
+        } else {
+            file.name
+        }
+    }
+
+    private fun inferModuleId(file: File): String {
+        val parts = relativeToBase(file).split('/')
+        return if (parts.size >= 2 && (parts[0] == "modules" || parts[0] == "storage")) parts[1] else "core"
     }
 }

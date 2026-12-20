@@ -16,14 +16,12 @@ class CombatConfigHolder(
     val config: CombatConfig
         get() = _config
 
-    private val configFile = folderProvider.getFeatureConfigFolder("combat").resolve("config.conf").toFile()
-
     init {
         loadConfig()
     }
 
     fun loadConfig() {
-        _config = configService.loadConfig(configFile, CombatConfig::class.java, CombatConfig())
+        _config = configService.loadModuleConfig("combat", "settings.conf", CombatConfig::class.java, CombatConfig())
     }
 
     override suspend fun prepare(): Result<Unit> {

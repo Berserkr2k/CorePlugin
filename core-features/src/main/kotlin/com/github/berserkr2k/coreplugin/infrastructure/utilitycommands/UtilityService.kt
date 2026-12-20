@@ -26,8 +26,7 @@ class UtilityService(
         private set
 
     private fun loadConfig() {
-        val file = folderProvider.getFeatureConfigFolder("utility-commands").resolve("config.conf").toFile()
-        this.config = configService.loadConfig(file, UtilityConfig::class.java, UtilityConfig())
+        this.config = configService.loadModuleConfig("utility-commands", "settings.conf", UtilityConfig::class.java, UtilityConfig())
     }
 
     init {
@@ -39,8 +38,7 @@ class UtilityService(
 
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
-            val file = folderProvider.getFeatureConfigFolder("utility-commands").resolve("config.conf").toFile()
-            tempUtilityConfig = configService.loadConfig(file, UtilityConfig::class.java, UtilityConfig())
+            tempUtilityConfig = configService.loadModuleConfig("utility-commands", "settings.conf", UtilityConfig::class.java, UtilityConfig())
         }
     }
 

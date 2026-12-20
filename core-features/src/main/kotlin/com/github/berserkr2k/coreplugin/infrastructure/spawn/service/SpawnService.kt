@@ -8,7 +8,6 @@ import com.github.berserkr2k.coreplugin.api.core.state.StateContainer
 import com.github.berserkr2k.coreplugin.api.core.state.StateContainerType
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
-import com.github.berserkr2k.coreplugin.api.core.config.FeatureConfig
 import com.github.berserkr2k.coreplugin.infrastructure.spawn.SpawnMessages
 import com.github.berserkr2k.coreplugin.infrastructure.spawn.SpawnConfig
 import com.github.berserkr2k.coreplugin.infrastructure.spawn.PersistedLocation
@@ -42,8 +41,7 @@ class SpawnService(
         private set
 
     private fun loadConfig() {
-        val file = folderProvider.getFeatureConfigFolder("spawn").resolve("config.conf").toFile()
-        this.config = configService.loadConfig(file, SpawnConfig::class.java, SpawnConfig())
+        this.config = configService.loadModuleConfig("spawn", "settings.conf", SpawnConfig::class.java, SpawnConfig())
     }
 
     init {
@@ -54,8 +52,7 @@ class SpawnService(
 
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
-            val file = folderProvider.getFeatureConfigFolder("spawn").resolve("config.conf").toFile()
-            tempSpawnConfig = configService.loadConfig(file, SpawnConfig::class.java, SpawnConfig())
+            tempSpawnConfig = configService.loadModuleConfig("spawn", "settings.conf", SpawnConfig::class.java, SpawnConfig())
         }
     }
 
@@ -110,8 +107,7 @@ class SpawnService(
         val newConfig = config.copy(worlds = updatedWorlds)
         this.config = newConfig
         
-        val file = folderProvider.getFeatureConfigFolder("spawn").resolve("config.conf").toFile()
-        configService.saveConfig(file, SpawnConfig::class.java, newConfig)
+        configService.saveModuleConfig("spawn", "settings.conf", SpawnConfig::class.java, newConfig)
         
         // Update Bukkit world spawn coordinate physically
         loc.world.setSpawnLocation(loc)

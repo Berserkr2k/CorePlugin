@@ -24,10 +24,8 @@ class AnvilModule(
         }
     }
 
-    private fun loadConfig(): AnvilConfig {
-        val file = folderProvider.getFeatureConfigFolder("anvil").resolve("config.conf").toFile()
-        return configService.loadConfig(file, AnvilConfig::class.java, AnvilConfig())
-    }
+    private fun loadConfig(): AnvilConfig =
+        configService.loadModuleConfig("anvil", "settings.conf", AnvilConfig::class.java, AnvilConfig())
 
     private var tempAnvilConfig: AnvilConfig? = null
 

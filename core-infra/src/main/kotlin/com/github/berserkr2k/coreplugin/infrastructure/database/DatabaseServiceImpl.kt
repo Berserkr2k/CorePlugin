@@ -1,33 +1,28 @@
 package com.github.berserkr2k.coreplugin.infrastructure.database
 
-import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
+import com.github.berserkr2k.coreplugin.api.core.database.DatabaseService
 import com.github.berserkr2k.coreplugin.api.core.database.FeatureDatabase
-import org.spongepowered.configurate.hocon.HoconConfigurationLoader
-import org.spongepowered.configurate.objectmapping.ObjectMapper
-import org.spongepowered.configurate.util.NamingSchemes
+import com.github.berserkr2k.coreplugin.api.core.filesystem.FeatureFolderProvider
+import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
-import java.io.File
 import java.sql.Connection
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.logging.Logger
 
 class DatabaseServiceImpl(
-    private val dataFolder: File,
-    private val taskScheduler: TaskScheduler,
+    private val folderProvider: FeatureFolderProvider,
+    taskScheduler: TaskScheduler,
     private val logger: Logger,
-    private val configService: com.github.berserkr2k.coreplugin.api.core.config.ConfigService
-) : com.github.berserkr2k.coreplugin.api.core.database.DatabaseService {
+    val config: DatabaseConfig
+) : DatabaseService {
     private var dataSource: HikariDataSource? = null
-    lateinit var config: DatabaseConfig
-        private set
     private val databases = ConcurrentHashMap<String, FeatureDatabase>()
     val executor: Executor = Executor { command -> taskScheduler.runAsync(command) }
 
     init {
         try {
-            this.config = loadConfig()
             initializePool()
         } catch (ex: Exception) {
             logger.severe("Error during database initialization: ${ex.message}")
@@ -35,14 +30,9 @@ class DatabaseServiceImpl(
         }
     }
 
-    private fun loadConfig(): DatabaseConfig {
-        val file = dataFolder.resolve("config/database.conf")
-        return configService.loadConfig(file, DatabaseConfig::class.java, DatabaseConfig())
-    }
-
     private fun initializePool() {
         val hikariConfig = HikariConfig()
-        
+
         when {
             config.driver.equals("postgresql", ignoreCase = true) -> {
                 hikariConfig.jdbcUrl = "jdbc:postgresql://${config.host}:${config.port}/${config.database}?sslmode=disable"
@@ -51,15 +41,10 @@ class DatabaseServiceImpl(
                 hikariConfig.driverClassName = "com.github.berserkr2k.coreplugin.libs.postgresql.Driver"
             }
             else -> {
-                // SQLite as default local fallback
-                val dbFile = dataFolder.resolve("data/database/database.db")
-                val parent = dbFile.parentFile
-                if (!parent.exists()) {
-                    parent.mkdirs()
-                }
+                val dbFile = folderProvider.getStorageFolder("database.db").toFile()
+                dbFile.parentFile?.mkdirs()
                 hikariConfig.jdbcUrl = "jdbc:sqlite:${dbFile.absolutePath}"
                 hikariConfig.driverClassName = "org.sqlite.JDBC"
-                // Habilitar modo WAL y busy_timeout de 5s para alta concurrencia/evitar bloqueos de base de datos
                 hikariConfig.connectionInitSql = "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; PRAGMA synchronous=NORMAL;"
             }
         }
@@ -67,8 +52,6 @@ class DatabaseServiceImpl(
         hikariConfig.maximumPoolSize = config.maxPoolSize
         hikariConfig.minimumIdle = config.minIdle
         hikariConfig.poolName = "CorePlugin-HikariCP"
-        
-        // Optimizaciones recomendadas
         hikariConfig.addDataSourceProperty("cachePrepStmts", "true")
         hikariConfig.addDataSourceProperty("prepStmtCacheSize", "250")
         hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048")
@@ -76,21 +59,15 @@ class DatabaseServiceImpl(
         try {
             dataSource = HikariDataSource(hikariConfig)
             logger.info("¡Pool de conexiones HikariCP (${config.driver.uppercase()}) inicializado con éxito!")
-            
-            // Ejecutar migraciones de base de datos de forma automática y secuencial
             MigrationManager({ getConnection() }, config.driver, logger).runMigrations()
         } catch (e: Exception) {
             logger.severe("Fallo al inicializar el pool de conexiones HikariCP o ejecutar migraciones: ${e.message}")
-            e.printStackTrace()
             throw e
         }
     }
 
-    override fun getDatabase(featureId: String): FeatureDatabase {
-        return databases.computeIfAbsent(featureId.lowercase()) {
-            HikariFeatureDatabase(it, this)
-        }
-    }
+    override fun getDatabase(featureId: String): FeatureDatabase =
+        databases.computeIfAbsent(featureId.lowercase()) { HikariFeatureDatabase(it, this) }
 
     internal fun getConnection(): Connection {
         val ds = dataSource ?: throw IllegalStateException("El DataSource de base de datos no está inicializado.")

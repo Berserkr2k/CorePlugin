@@ -64,11 +64,11 @@ class DebugCommand(
                     sb.append("<dark_gray>======================================================</dark_gray>\n")
                     sb.append("<yellow><bold>          CONFIGURATION REGISTRY DIAGNOSTICS</bold></yellow>\n")
                     sb.append("<dark_gray>======================================================</dark_gray>\n")
-                    val loadedConfigs = (configService as? com.github.berserkr2k.coreplugin.infrastructure.config.ConfigServiceImpl)?.getLoadedConfigs() ?: emptySet()
+                    val loadedConfigs = configService.registry.getAll()
                     sb.append(" <gray>⚡ <gold>Total Active Configurations</gold>: ${loadedConfigs.size}</gray>\n")
                     sb.append("<dark_gray>------------------------------------------------------</dark_gray>\n")
                     for (cfg in loadedConfigs) {
-                        sb.append(" <gray>⚡ <gold>Config File</gold>: $cfg</gray>\n")
+                        sb.append(" <gray>⚡ <gold>${cfg.moduleId}</gold>: ${cfg.relativePath}</gray>\n")
                     }
                     sb.append("<dark_gray>======================================================</dark_gray>")
                     messageService.sendRaw(sender, sb.toString())

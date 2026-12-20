@@ -7,6 +7,7 @@ import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import org.spongepowered.configurate.ConfigurationNode
 import org.spongepowered.configurate.hocon.HoconConfigurationLoader
 import java.nio.file.Files
@@ -14,65 +15,77 @@ import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
 
 class FeatureMessageRegistry(
-    private val folderProvider: FeatureFolderProvider
+    private val folderProvider: FeatureFolderProvider,
+    private val locale: String = "es"
 ) : MessageService {
 
     private val featureMessages = ConcurrentHashMap<String, Map<String, String>>()
+    private val registeredDefaults = ConcurrentHashMap<String, Map<String, String>>()
     private val componentCache = ConcurrentHashMap<String, Component>()
     private val miniMessage = MiniMessage.miniMessage()
 
+    private val fileLock = Any()
+
     fun getRegisteredFeatures(): Set<String> = featureMessages.keys
-    
+
     fun getMessageCount(feature: String): Int = featureMessages[feature.lowercase()]?.size ?: 0
-    
+
     fun getCachedComponentsCount(): Int = componentCache.size
 
+    fun getActiveLocale(): String = locale
+
     /**
-     * Registra y carga el archivo de mensajes para una feature específica.
+     * Registers a feature's messages inside the unified `lang/<locale>.conf` file,
+     * non-destructively merging only missing keys.
      */
     override fun registerFeature(featureId: String, defaultMessages: Map<String, String>) {
-        val folder = folderProvider.getLanguageFolder(featureId)
-        val file = folder.resolve("es.conf")
+        val normalizedId = featureId.lowercase()
+        val effectiveDefaults = if (defaultMessages.isNotEmpty()) {
+            registeredDefaults[normalizedId] = defaultMessages
+            defaultMessages
+        } else {
+            registeredDefaults[normalizedId].orEmpty()
+        }
 
-        // Asegurar que el archivo exista e inyectar valores por defecto si está vacío
-        if (Files.notExists(file)) {
-            Files.createDirectories(folder)
-            Files.createFile(file)
-            val loader = HoconConfigurationLoader.builder().path(file).build()
-            val root = loader.createNode()
-            for ((k, v) in defaultMessages) {
-                setNestedNodeValue(root, k, v)
+        val file = folderProvider.getLanguageFile(locale)
+        synchronized(fileLock) {
+            mergeAndLoad(normalizedId, file, effectiveDefaults)
+        }
+    }
+
+    private fun mergeAndLoad(featureId: String, file: Path, defaults: Map<String, String>) {
+        val loader = HoconConfigurationLoader.builder().path(file).build()
+        val existed = Files.exists(file)
+        val root = if (existed) loader.load() else loader.createNode()
+        val section = root.node(featureId)
+
+        var modified = !existed
+        for ((key, value) in defaults) {
+            val targetNode = resolveNestedNode(section, key)
+            if (targetNode.virtual()) {
+                targetNode.raw(value)
+                modified = true
             }
+        }
+
+        if (modified && (defaults.isNotEmpty() || !existed)) {
+            file.parent?.let { Files.createDirectories(it) }
             loader.save(root)
         }
 
-        loadMessagesOfFeature(featureId, file)
-    }
-
-    private fun loadMessagesOfFeature(featureId: String, file: Path) {
-        try {
-            val loader = HoconConfigurationLoader.builder().path(file).build()
-            val root = loader.load()
-            val flatMap = ConcurrentHashMap<String, String>()
-            flattenNode(root, "", flatMap)
-            featureMessages[featureId.lowercase()] = flatMap
-            // Limpiar caché de componentes de esta feature
-            componentCache.keys.removeIf { it.startsWith("${featureId.lowercase()}:") }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+        val flatMap = ConcurrentHashMap<String, String>()
+        flattenNode(section, "", flatMap)
+        featureMessages[featureId] = flatMap
+        componentCache.keys.removeIf { it.startsWith("$featureId:") }
     }
 
     override fun send(audience: Audience, key: MessageKey, placeholders: PlaceholderContext) {
         val template = getRawTemplate(key)
         if (template.isEmpty()) return
 
-        // Si no hay variables de contexto dinámicas, resolver y cachear el Component de Adventure
-        val component = if (placeholders.resolver == net.kyori.adventure.text.minimessage.tag.resolver.TagResolver.empty()) {
+        val component = if (placeholders.resolver == TagResolver.empty()) {
             val cacheKey = "${key.feature.lowercase()}:${key.path.lowercase()}"
-            componentCache.computeIfAbsent(cacheKey) { _ ->
-                miniMessage.deserialize(template)
-            }
+            componentCache.computeIfAbsent(cacheKey) { miniMessage.deserialize(template) }
         } else {
             miniMessage.deserialize(template, placeholders.resolver)
         }
@@ -92,25 +105,21 @@ class FeatureMessageRegistry(
 
     private fun flattenNode(node: ConfigurationNode, path: String, targetMap: MutableMap<String, String>) {
         if (node.isMap) {
-            for (entry in node.childrenMap().entries) {
-                val childKey = entry.key.toString()
+            for ((k, v) in node.childrenMap()) {
+                val childKey = k.toString()
                 val childPath = if (path.isEmpty()) childKey else "$path.$childKey"
-                flattenNode(entry.value, childPath, targetMap)
+                flattenNode(v, childPath, targetMap)
             }
         } else {
-            val value = node.string
-            if (value != null) {
-                targetMap[path] = value
-            }
+            node.string?.let { targetMap[path] = it }
         }
     }
 
-    private fun setNestedNodeValue(node: ConfigurationNode, path: String, value: Any) {
-        val parts = path.split(".")
-        var current = node
-        for (part in parts) {
+    private fun resolveNestedNode(root: ConfigurationNode, path: String): ConfigurationNode {
+        var current = root
+        for (part in path.split(".")) {
             current = current.node(part)
         }
-        current.raw(value)
+        return current
     }
 }

@@ -61,12 +61,8 @@ object ArmorStandEditorGui {
     }
 
     fun reloadConfigs() {
-        val configFolder = folderProvider.getFeatureConfigFolder("leaderboard")
-        val editorFile = configFolder.resolve("editor.conf").toFile()
-        this.editorConfig = configService.loadConfig(editorFile, EditorConfig::class.java, EditorConfig())
-
-        val guiFile = configFolder.resolve("armorstand-editor.conf").toFile()
-        this.guiConfig = configService.loadConfig(guiFile, ArmorStandEditorGuiConfig::class.java, createDefaultGuiConfig())
+        this.editorConfig = configService.loadModuleConfig("leaderboard", "settings.conf", EditorConfig::class.java, EditorConfig())
+        this.guiConfig = configService.loadModuleConfig("leaderboard", "menus/armorstand-editor.conf", ArmorStandEditorGuiConfig::class.java, createDefaultGuiConfig())
     }
 
     private fun getEditorState(player: Player): ArmorStandEditorStateContainer {

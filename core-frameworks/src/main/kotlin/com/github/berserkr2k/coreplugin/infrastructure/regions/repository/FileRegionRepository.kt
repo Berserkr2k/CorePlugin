@@ -15,12 +15,6 @@ class FileRegionRepository(
     private val configService: ConfigService
 ) {
 
-    init {
-        if (!Files.exists(dataDirectory)) {
-            Files.createDirectories(dataDirectory)
-        }
-    }
-
     fun loadAll(): List<RegionConfig> {
         if (!Files.exists(dataDirectory)) return emptyList()
         val result = mutableListOf<RegionConfig>()

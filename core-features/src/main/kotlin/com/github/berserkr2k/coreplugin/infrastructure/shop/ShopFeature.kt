@@ -37,7 +37,6 @@ class ShopFeature : Feature {
         val menuService = registry.get(MenuService::class.java)
             ?: throw IllegalStateException("MenuService not found")
 
-        val config = configService.getConfig("shop")
         val repository = ShopRepository(databaseService)
 
         val cache = ShopMarketCache()
@@ -46,7 +45,6 @@ class ShopFeature : Feature {
 
         val manager = ShopManager(
             plugin = plugin,
-            config = config,
             priceEngine = priceEngine,
             cache = cache,
             taskScheduler = taskScheduler,

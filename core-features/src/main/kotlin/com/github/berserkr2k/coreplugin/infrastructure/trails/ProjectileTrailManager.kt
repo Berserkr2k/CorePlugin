@@ -37,9 +37,6 @@ class ProjectileTrailManager(
     var displayConfig = TrailDisplayConfig()
         private set
 
-    private val selectorConfigFile = folderProvider.getFeatureConfigFolder("projectile-trails").resolve("menus/selector.conf").toFile()
-    private val displayConfigFile = folderProvider.getFeatureConfigFolder("projectile-trails").resolve("display.conf").toFile()
-
     @Volatile
     private var cachedTps: Double = 20.0
 
@@ -49,8 +46,8 @@ class ProjectileTrailManager(
     init {
         setupTrailsFolder()
         loadAllTrails()
-        this.selectorConfig = configService.loadConfig(selectorConfigFile, TrailSelectorMenuConfig::class.java, TrailSelectorMenuConfig())
-        this.displayConfig = configService.loadConfig(displayConfigFile, TrailDisplayConfig::class.java, TrailDisplayConfig())
+        this.selectorConfig = configService.loadModuleConfig("projectile-trails", "menus/selector.conf", TrailSelectorMenuConfig::class.java, TrailSelectorMenuConfig())
+        this.displayConfig = configService.loadModuleConfig("projectile-trails", "display.conf", TrailDisplayConfig::class.java, TrailDisplayConfig())
     }
 
     /**
@@ -88,8 +85,8 @@ class ProjectileTrailManager(
             tempTrails.clear()
             tempTrails.putAll(nextTrails)
             
-            tempSelectorConfig = configService.loadConfig(selectorConfigFile, TrailSelectorMenuConfig::class.java, TrailSelectorMenuConfig())
-            tempDisplayConfig = configService.loadConfig(displayConfigFile, TrailDisplayConfig::class.java, TrailDisplayConfig())
+            tempSelectorConfig = configService.loadModuleConfig("projectile-trails", "menus/selector.conf", TrailSelectorMenuConfig::class.java, TrailSelectorMenuConfig())
+            tempDisplayConfig = configService.loadModuleConfig("projectile-trails", "display.conf", TrailDisplayConfig::class.java, TrailDisplayConfig())
         }
     }
 

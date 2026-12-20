@@ -33,10 +33,8 @@ class TablistService(
         }
     }
 
-    private fun loadConfig(): TablistConfig {
-        val file = folderProvider.getFeatureConfigFolder("tablist").resolve("config.conf").toFile()
-        return configService.loadConfig(file, TablistConfig::class.java, TablistConfig())
-    }
+    private fun loadConfig(): TablistConfig =
+        configService.loadModuleConfig("tablist", "settings.conf", TablistConfig::class.java, TablistConfig())
 
     private var tempTablistConfig: TablistConfig? = null
 

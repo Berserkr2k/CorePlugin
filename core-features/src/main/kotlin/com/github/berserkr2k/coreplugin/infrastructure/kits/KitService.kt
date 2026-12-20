@@ -5,7 +5,6 @@ import com.github.berserkr2k.coreplugin.api.core.state.StateContainer
 import com.github.berserkr2k.coreplugin.api.core.state.StateContainerType
 import com.github.berserkr2k.coreplugin.api.core.message.MessageService
 import com.github.berserkr2k.coreplugin.api.core.message.PlaceholderContext
-import com.github.berserkr2k.coreplugin.api.core.config.FeatureConfig
 import com.github.berserkr2k.coreplugin.api.feature.kits.ClaimResult
 import com.github.berserkr2k.coreplugin.api.framework.economy.EconomyService
 import com.github.berserkr2k.coreplugin.api.config.ItemConfig
@@ -70,13 +69,8 @@ class KitService(
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
             tempKits.clear()
-            val configFolder = folderProvider.getFeatureConfigFolder("kits").toFile()
-            
-            val selectorFile = File(configFolder, "menus/selector.conf")
-            val showcaseFile = File(configFolder, "menus/showcase.conf")
-            
-            tempSelectorConfig = configService.loadConfig(selectorFile, KitsSelectorMenuConfig::class.java, KitsSelectorMenuConfig())
-            tempShowcaseConfig = configService.loadConfig(showcaseFile, KitsShowcaseMenuConfig::class.java, KitsShowcaseMenuConfig())
+            tempSelectorConfig = configService.loadModuleConfig("kits", "menus/selector.conf", KitsSelectorMenuConfig::class.java, KitsSelectorMenuConfig())
+            tempShowcaseConfig = configService.loadModuleConfig("kits", "menus/showcase.conf", KitsShowcaseMenuConfig::class.java, KitsShowcaseMenuConfig())
 
             val starterFile = kitsFolder.resolve("starter.conf")
             if (!starterFile.exists()) {
@@ -115,16 +109,8 @@ class KitService(
 
     override fun loadAllKits() {
         kits.clear()
-
-        val configFolder = folderProvider.getFeatureConfigFolder("kits").toFile()
-        
-        // Cargar selector
-        val selectorFile = File(configFolder, "menus/selector.conf")
-        this.selectorConfig = configService.loadConfig(selectorFile, KitsSelectorMenuConfig::class.java, KitsSelectorMenuConfig())
-        
-        // Cargar showcase
-        val showcaseFile = File(configFolder, "menus/showcase.conf")
-        this.showcaseConfig = configService.loadConfig(showcaseFile, KitsShowcaseMenuConfig::class.java, KitsShowcaseMenuConfig())
+        this.selectorConfig = configService.loadModuleConfig("kits", "menus/selector.conf", KitsSelectorMenuConfig::class.java, KitsSelectorMenuConfig())
+        this.showcaseConfig = configService.loadModuleConfig("kits", "menus/showcase.conf", KitsShowcaseMenuConfig::class.java, KitsShowcaseMenuConfig())
 
         val starterFile = kitsFolder.resolve("starter.conf")
         if (!starterFile.exists()) {

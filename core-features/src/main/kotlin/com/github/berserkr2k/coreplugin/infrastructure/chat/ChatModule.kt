@@ -28,11 +28,8 @@ class ChatModule(
     private var listener: ModernChatModuleListener? = null
 
     private fun loadConfig() {
-        val file = folderProvider.getFeatureConfigFolder("chat").resolve("config.conf").toFile()
-        this.config = configService.loadConfig(file, ChatConfig::class.java, ChatConfig())
-        
-        val colorFile = folderProvider.getFeatureConfigFolder("chat").resolve("color-selector.conf").toFile()
-        this.colorMenuConfig = configService.loadConfig(colorFile, ColorMenuConfig::class.java, ColorMenuConfig())
+        this.config = configService.loadModuleConfig("chat", "settings.conf", ChatConfig::class.java, ChatConfig())
+        this.colorMenuConfig = configService.loadModuleConfig("chat", "menus/color-selector.conf", ColorMenuConfig::class.java, ColorMenuConfig())
     }
 
     init {
@@ -51,12 +48,8 @@ class ChatModule(
 
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
-            val configFolder = folderProvider.getFeatureConfigFolder("chat").toFile()
-            val file = configFolder.resolve("config.conf")
-            val colorFile = configFolder.resolve("color-selector.conf")
-            
-            tempConfig = configService.loadConfig(file, ChatConfig::class.java, ChatConfig())
-            tempColorMenuConfig = configService.loadConfig(colorFile, ColorMenuConfig::class.java, ColorMenuConfig())
+            tempConfig = configService.loadModuleConfig("chat", "settings.conf", ChatConfig::class.java, ChatConfig())
+            tempColorMenuConfig = configService.loadModuleConfig("chat", "menus/color-selector.conf", ColorMenuConfig::class.java, ColorMenuConfig())
         }
     }
 

@@ -33,7 +33,7 @@ object FeatureRegistryBootstrap {
             _plugin = plugin
         )
 
-        val manager = FeatureManager(context)
+        val manager = FeatureManager(context, services.globalConfig.features)
         services.reloadCoordinator.featureManager = manager
 
         listOf(

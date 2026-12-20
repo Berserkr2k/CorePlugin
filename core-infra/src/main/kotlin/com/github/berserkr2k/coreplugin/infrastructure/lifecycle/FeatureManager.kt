@@ -3,12 +3,14 @@ package com.github.berserkr2k.coreplugin.infrastructure.lifecycle
 import com.github.berserkr2k.coreplugin.api.core.lifecycle.Feature
 import com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureContext
 import com.github.berserkr2k.coreplugin.api.di.InternalService
-import org.spongepowered.configurate.hocon.HoconConfigurationLoader
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.bukkit.Bukkit
 
 @InternalService
-class FeatureManager(private val context: FeatureContext) {
+class FeatureManager(
+    private val context: FeatureContext,
+    private val featureToggles: Map<String, Boolean> = emptyMap()
+) {
     private val features = mutableMapOf<String, Feature>()
     private val enabledFeatures = mutableListOf<Feature>()
     private val statuses = mutableMapOf<String, com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureStatus>()
@@ -36,37 +38,6 @@ class FeatureManager(private val context: FeatureContext) {
     }
 
     fun enableAll() {
-        val featuresConfFile = context.platform.dataFolder.resolve("features.conf")
-        if (!featuresConfFile.exists()) {
-            featuresConfFile.parentFile.mkdirs()
-            featuresConfFile.writeText("""
-                # CorePlugin Feature Toggles
-                # Enable or disable features below.
-
-                spawn { enabled = true }
-                warps { enabled = true }
-                kits { enabled = true }
-                chat { enabled = true }
-                economy { enabled = true }
-                projectile-trails { enabled = true }
-                holograms { enabled = true }
-                scoreboard { enabled = true }
-                utility-commands { enabled = true }
-                leaderboard { enabled = true }
-                shop { enabled = true }
-                combat { enabled = true }
-                regions { enabled = true }
-                tablist { enabled = true }
-                anvil { enabled = true }
-                chairs { enabled = true }
-            """.trimIndent())
-        }
-
-        val loader = HoconConfigurationLoader.builder()
-            .path(featuresConfFile.toPath())
-            .build()
-        val rootNode = loader.load()
-
         // 1. Register dependencies of all features into DependencyVerifier
         for (feature in features.values) {
             DependencyVerifier.registerFeatureDependencies(
@@ -74,7 +45,7 @@ class FeatureManager(private val context: FeatureContext) {
                 feature.descriptor.dependencies,
                 feature.descriptor.optionalDependencies
             )
-            val isEnabled = rootNode.node(feature.id, "enabled").getBoolean(true)
+            val isEnabled = featureToggles[feature.id.lowercase()] ?: featureToggles[feature.id] ?: true
             if (!isEnabled) {
                 statuses[feature.id.lowercase()] = com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureStatus(
                     feature.id,
@@ -83,7 +54,7 @@ class FeatureManager(private val context: FeatureContext) {
             }
         }
 
-        val enabledInConfig = features.values.filter { rootNode.node(it.id, "enabled").getBoolean(true) }
+        val enabledInConfig = features.values.filter { featureToggles[it.id.lowercase()] ?: featureToggles[it.id] ?: true }
         val fatalErrors = mutableListOf<String>()
 
         try {
@@ -192,11 +163,6 @@ class FeatureManager(private val context: FeatureContext) {
                         feature.id,
                         com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureState.LOADING_CONFIG
                     )
-                    
-                    // Create folder structure once
-                    context.registry.getOptional(com.github.berserkr2k.coreplugin.api.core.filesystem.FeatureFolderProvider::class.java)
-                        ?.initializeFeatureFolders(feature.id)
-                    // (Future config loading goes here)
 
                     statuses[feature.id.lowercase()] = com.github.berserkr2k.coreplugin.api.core.lifecycle.FeatureStatus(
                         feature.id,

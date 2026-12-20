@@ -1,7 +1,6 @@
 package com.github.berserkr2k.coreplugin.infrastructure.shop
 
 import com.github.berserkr2k.coreplugin.api.core.config.ConfigService
-import com.github.berserkr2k.coreplugin.api.core.config.FeatureConfig
 import com.github.berserkr2k.coreplugin.api.core.filesystem.FeatureFolderProvider
 import com.github.berserkr2k.coreplugin.api.core.scheduler.TaskScheduler
 import com.github.berserkr2k.coreplugin.api.framework.menu.MenuConfig
@@ -30,7 +29,6 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class ShopManager(
     val plugin: Plugin,
-    private val config: FeatureConfig,
     private val priceEngine: ShopPriceEngine,
     private val cache: ShopMarketCache,
     private val taskScheduler: TaskScheduler,
@@ -273,25 +271,12 @@ class ShopManager(
 
     /** Pure synchronous disk load. Returns a data tuple for both startup and prepare(). */
     private fun loadFromDisk(): ConfigSnapshot {
-        val configFolder = folderProvider.getFeatureConfigFolder("shop").toFile()
+        val marketCfg = configService.loadModuleConfig("shop", "settings.conf", MarketConfig::class.java, MarketConfig())
+        val displayCfg = configService.loadModuleConfig("shop", "display.conf", MarketDisplayConfig::class.java, MarketDisplayConfig())
 
-        val marketCfg = configService.loadConfig(
-            File(configFolder, "config.conf"), MarketConfig::class.java, MarketConfig()
-        )
-        val displayCfg = configService.loadConfig(
-            File(configFolder, "display.conf"), MarketDisplayConfig::class.java, MarketDisplayConfig()
-        )
-
-        val categoriesFile = File(configFolder, "menus/categories.conf")
-        if (!categoriesFile.exists()) configService.saveConfig(categoriesFile, MenuConfig::class.java, defaultCategoriesMenu)
-        val catMenuCfg = configService.loadConfig(categoriesFile, MenuConfig::class.java, defaultCategoriesMenu)
-
-        val historyFile = File(configFolder, "menus/history.conf")
-        if (!historyFile.exists()) configService.saveConfig(historyFile, MenuConfig::class.java, defaultHistoryMenu)
-        val histMenuCfg = configService.loadConfig(historyFile, MenuConfig::class.java, defaultHistoryMenu)
-
-        val quantityFile = File(configFolder, "menus/quantity.conf")
-        val qtyMenuCfg = configService.loadConfig(quantityFile, QuantityMenuConfig::class.java, QuantityMenuConfig())
+        val catMenuCfg = configService.loadModuleConfig("shop", "menus/categories.conf", MenuConfig::class.java, defaultCategoriesMenu)
+        val histMenuCfg = configService.loadModuleConfig("shop", "menus/history.conf", MenuConfig::class.java, defaultHistoryMenu)
+        val qtyMenuCfg = configService.loadModuleConfig("shop", "menus/quantity.conf", QuantityMenuConfig::class.java, QuantityMenuConfig())
 
         // ---- Shop categories ----
         val categoriesDir = folderProvider.getFeatureDataFolder("shop").toFile()

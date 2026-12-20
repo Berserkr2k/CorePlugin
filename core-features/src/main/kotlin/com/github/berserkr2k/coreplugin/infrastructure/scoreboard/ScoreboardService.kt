@@ -42,8 +42,7 @@ class ScoreboardService(
         private set
 
     private fun loadConfig() {
-        val file = folderProvider.getFeatureConfigFolder("scoreboard").resolve("config.conf").toFile()
-        this.config = configService.loadConfig(file, ScoreboardModuleConfig::class.java, ScoreboardModuleConfig())
+        this.config = configService.loadModuleConfig("scoreboard", "settings.conf", ScoreboardModuleConfig::class.java, ScoreboardModuleConfig())
     }
 
     private val playerLineCounts = ConcurrentHashMap<UUID, Int>()
@@ -61,8 +60,7 @@ class ScoreboardService(
 
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
-            val file = folderProvider.getFeatureConfigFolder("scoreboard").resolve("config.conf").toFile()
-            tempConfig = configService.loadConfig(file, ScoreboardModuleConfig::class.java, ScoreboardModuleConfig())
+            tempConfig = configService.loadModuleConfig("scoreboard", "settings.conf", ScoreboardModuleConfig::class.java, ScoreboardModuleConfig())
         }
     }
 

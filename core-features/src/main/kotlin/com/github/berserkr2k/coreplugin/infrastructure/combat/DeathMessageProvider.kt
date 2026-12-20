@@ -22,14 +22,12 @@ class DeathMessageProvider(
     val deathConfig: DeathMessageConfig
         get() = _deathConfig
 
-    private val configFile = folderProvider.getFeatureConfigFolder("combat").resolve("death-messages.conf").toFile()
-
     init {
         loadConfig()
     }
 
     fun loadConfig() {
-        _deathConfig = configService.loadConfig(configFile, DeathMessageConfig::class.java, DeathMessageConfig())
+        _deathConfig = configService.loadModuleConfig("combat", "death-messages.conf", DeathMessageConfig::class.java, DeathMessageConfig())
     }
 
     override suspend fun prepare(): Result<Unit> {

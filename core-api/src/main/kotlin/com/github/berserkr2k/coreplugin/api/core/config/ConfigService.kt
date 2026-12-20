@@ -3,24 +3,35 @@ package com.github.berserkr2k.coreplugin.api.core.config
 import java.io.File
 
 interface ConfigService {
-    /**
-     * Obtiene o crea la configuración aislada para una característica.
-     * Debe mapearse automáticamente a: plugins/CorePlugin/features/<featureId>/config.conf
-     */
-    fun getConfig(featureId: String): FeatureConfig
+    val registry: ConfigRegistry
 
     /**
-     * Permite cargar archivos específicos adicionales (ej. messages.conf, data.conf)
+     * Loads and maps a module configuration under `modules/<moduleId>/<relativePath>`.
      */
-    fun getCustomConfig(featureId: String, fileName: String): FeatureConfig
+    fun <T : Any> loadModuleConfig(
+        moduleId: String,
+        relativePath: String = "settings.conf",
+        configClass: Class<T>,
+        defaultInstance: T
+    ): T
 
     /**
-     * Carga y mapea un archivo HOCON a una clase específica de manera segura.
+     * Saves a module configuration instance under `modules/<moduleId>/<relativePath>`.
+     */
+    fun <T : Any> saveModuleConfig(
+        moduleId: String,
+        relativePath: String = "settings.conf",
+        configClass: Class<T>,
+        instance: T
+    )
+
+    /**
+     * Loads and maps an arbitrary HOCON configuration file.
      */
     fun <T : Any> loadConfig(file: File, configClass: Class<T>, defaultInstance: T): T
 
     /**
-     * Guarda una instancia de configuración a un archivo HOCON de manera segura.
+     * Saves a typed configuration instance to an arbitrary HOCON file.
      */
     fun <T : Any> saveConfig(file: File, configClass: Class<T>, instance: T)
 }

@@ -107,8 +107,7 @@ class RegionManager(
 
     private fun loadConfig() {
         try {
-            val file = folderProvider.getFeatureConfigFolder("regions").resolve("config.conf").toFile()
-            this.config = configService.loadConfig(file, GlobalRegionConfig::class.java, GlobalRegionConfig())
+            this.config = configService.loadModuleConfig("regions", "settings.conf", GlobalRegionConfig::class.java, GlobalRegionConfig())
         } catch (e: Exception) {
             plugin.logger.severe("Error al cargar la configuración global de regiones: ${e.message}")
             this.config = GlobalRegionConfig()
@@ -127,8 +126,7 @@ class RegionManager(
 
     override suspend fun prepare(): Result<Unit> {
         return kotlin.runCatching {
-            val file = folderProvider.getFeatureConfigFolder("regions").resolve("config.conf").toFile()
-            tempConfig = configService.loadConfig(file, GlobalRegionConfig::class.java, GlobalRegionConfig())
+            tempConfig = configService.loadModuleConfig("regions", "settings.conf", GlobalRegionConfig::class.java, GlobalRegionConfig())
 
             tempRegionsMap.clear()
             val configs = fileRepository.loadAll()
@@ -203,7 +201,7 @@ class RegionManager(
     }
 
     private val fileRepository by lazy {
-        com.github.berserkr2k.coreplugin.infrastructure.regions.repository.FileRegionRepository(folderProvider.getFeatureDataFolder("regions"), configService)
+        com.github.berserkr2k.coreplugin.infrastructure.regions.repository.FileRegionRepository(folderProvider.getStorageFolder("regions"), configService)
     }
 
     /**

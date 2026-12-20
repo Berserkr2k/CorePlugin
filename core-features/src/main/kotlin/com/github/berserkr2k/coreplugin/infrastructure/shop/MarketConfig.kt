@@ -21,7 +21,7 @@ data class MarketConfig(
 )
 
 object MarketConfigDefinition : ConfigDefinition<MarketConfig> {
-    override val fileName = "config.conf"
+    override val fileName = "settings.conf"
     override val schemaVersion = 1
     override val configType = MarketConfig::class.java
 }
